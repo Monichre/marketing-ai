@@ -1,12 +1,11 @@
-name,email,current_company
-Henrique Dubugras,henrique@brex.com,Brex (YC)
-Eric Ciarla,eric@firecrawl.dev,Firecrawl
-Jane Smith,jsmith@yahoo.com,Consulting
-Alex Bouaziz,alex@deel.com,Deel
-Mike Johnson,mike.johnson@hotmail.com,Self-employed
-Laura Behrens Wu,laura@shippo.com,Shippo
-Kabir Barday,kabir@onetrust.com,OneTrust
-Erez Druk,erez@wiz.io,Wiz
-Sarah Chen,sarah.chen@outlook.com,Student
-Alexandr Wang,alexandr@scale.com,Scale AI (YC)
-Jack Altman,jack@lattice.com,Lattice (YC)
+email,company,name,industry
+john.doe@acme.com,Acme Corporation,John Doe,Technology
+jane.smith@globex.com,Globex Corporation,Jane Smith,Manufacturing
+mike.johnson@initech.com,Initech,Mike Johnson,Software
+sarah.wilson@umbrella.com,Umbrella Corporation,Sarah Wilson,Pharmaceuticals
+bob.brown@wayne.com,Wayne Enterprises,Bob Brown,Conglomerate
+alice.green@stark.com,Stark Industries,Alice Green,Technology
+charlie.davis@oscorp.com,Oscorp,Charlie Davis,Biotechnology
+diana.miller@lexcorp.com,LexCorp,Diana Miller,Technology
+frank.taylor@cyberdyne.com,Cyberdyne Systems,Frank Taylor,Robotics
+grace.lee@weyland.com,Weyland-Yutani,Grace Lee,Aerospace

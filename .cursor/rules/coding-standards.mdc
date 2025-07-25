@@ -1,0 +1,291 @@
+# Coding Standards and Best Practices
+
+## TypeScript Guidelines
+
+### Type Definitions
+
+- **Explicit Types**: Always define explicit types for function parameters and return values
+- **Interface over Type**: Prefer `interface` over `type` for object shapes
+- **Generic Constraints**: Use generic constraints to ensure type safety
+- **Strict Mode**: Enable strict TypeScript configuration
+
+```typescript
+// ✅ Good
+interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: Date;
+}
+
+function createUser(profile: UserProfile): Promise<User> {
+  // implementation
+}
+
+// ❌ Avoid
+function createUser(profile: any): any {
+  // implementation
+}
+```
+
+### Import/Export Patterns
+
+- **Named Exports**: Prefer named exports over default exports
+- **Barrel Exports**: Use index files for clean imports
+- **Absolute Imports**: Use `@/` prefix for absolute imports
+
+```typescript
+// ✅ Good
+export const UserService = {
+  createUser,
+  updateUser,
+  deleteUser,
+};
+
+// ✅ Good - Barrel export
+export { UserService } from './user-service';
+export { AuthService } from './auth-service';
+
+// ❌ Avoid default exports
+export default UserService;
+```
+
+## React Best Practices
+
+### Component Structure
+
+- **Function Components**: Use function components over class components
+- **Composition**: Prefer composition over inheritance
+- **Props Interface**: Define clear TypeScript interfaces for props
+- **Single Responsibility**: Each component should have one clear purpose
+
+```typescript
+// ✅ Good
+interface ButtonProps {
+  variant: 'primary' | 'secondary' | 'danger';
+  size: 'sm' | 'md' | 'lg';
+  onClick: () => void;
+  children: React.ReactNode;
+  disabled?: boolean;
+}
+
+export const Button = ({ variant, size, onClick, children, disabled }: ButtonProps) => {
+  return (
+    <button
+      className={cn(buttonVariants({ variant, size }))}
+      onClick={onClick}
+      disabled={disabled}
+    >
+      {children}
+    </button>
+  );
+};
+```
+
+### Hooks Guidelines
+
+- **Custom Hooks**: Extract complex logic into custom hooks
+- **Dependency Arrays**: Always include dependencies in useEffect
+- **Hook Naming**: Start custom hooks with `use` prefix
+- **Return Objects**: Return objects from custom hooks for better API
+
+```typescript
+// ✅ Good
+interface UseUserDataReturn {
+  user: User | null;
+  isLoading: boolean;
+  error: Error | null;
+  refetch: () => void;
+}
+
+export const useUserData = (userId: string): UseUserDataReturn => {
+  const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+
+  const fetchUser = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const userData = await UserService.getUser(userId);
+      setUser(userData);
+    } catch (err) {
+      setError(err as Error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    fetchUser();
+  }, [fetchUser]);
+
+  return { user, isLoading, error, refetch: fetchUser };
+};
+```
+
+## SOLID Principles Implementation
+
+### Single Responsibility Principle
+
+- Each module/function should have one reason to change
+- Separate concerns into different modules
+- Avoid "god" components or functions
+
+```typescript
+// ✅ Good - Single responsibility
+export const UserValidator = {
+  validateEmail: (email: string): boolean => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  },
+  validatePassword: (password: string): boolean => {
+    return password.length >= 8;
+  },
+};
+
+export const UserService = {
+  async createUser(userData: CreateUserRequest): Promise<User> {
+    // Only handles user creation
+  },
+};
+```
+
+### Open/Closed Principle
+
+- Design for extension without modification
+- Use interfaces and dependency injection
+- Implement strategy patterns for variations
+
+```typescript
+// ✅ Good - Open for extension
+interface PaymentProcessor {
+  processPayment(amount: number): Promise<PaymentResult>;
+}
+
+class StripeProcessor implements PaymentProcessor {
+  async processPayment(amount: number): Promise<PaymentResult> {
+    // Stripe implementation
+  }
+}
+
+class PayPalProcessor implements PaymentProcessor {
+  async processPayment(amount: number): Promise<PaymentResult> {
+    // PayPal implementation
+  }
+}
+```
+
+### Dependency Inversion
+
+- Depend on abstractions, not concretions
+- Use dependency injection
+- Make dependencies explicit
+
+```typescript
+// ✅ Good - Dependency injection
+interface Logger {
+  log(message: string): void;
+}
+
+interface UserRepository {
+  save(user: User): Promise<void>;
+}
+
+class UserService {
+  constructor(
+    private logger: Logger,
+    private userRepository: UserRepository
+  ) {}
+
+  async createUser(userData: CreateUserRequest): Promise<User> {
+    this.logger.log('Creating user');
+    const user = new User(userData);
+    await this.userRepository.save(user);
+    return user;
+  }
+}
+```
+
+## Error Handling
+
+### Consistent Error Patterns
+
+- Use Result/Either patterns for error handling
+- Provide meaningful error messages
+- Handle errors at appropriate levels
+
+```typescript
+// ✅ Good - Result pattern
+type Result<T, E = Error> = {
+  success: true;
+  data: T;
+} | {
+  success: false;
+  error: E;
+};
+
+export const UserService = {
+  async createUser(userData: CreateUserRequest): Promise<Result<User>> {
+    try {
+      const user = await api.createUser(userData);
+      return { success: true, data: user };
+    } catch (error) {
+      return { 
+        success: false, 
+        error: error instanceof Error ? error : new Error('Unknown error') 
+      };
+    }
+  },
+};
+```
+
+## Performance Guidelines
+
+### Optimization Strategies
+
+- **Memoization**: Use React.memo, useMemo, useCallback appropriately
+- **Code Splitting**: Implement route-based and component-based splitting
+- **Lazy Loading**: Load components and data on demand
+- **Bundle Analysis**: Monitor bundle size and optimize imports
+
+```typescript
+// ✅ Good - Memoization
+const ExpensiveComponent = React.memo(({ data }: { data: ComplexData }) => {
+  const processedData = useMemo(() => {
+    return processComplexData(data);
+  }, [data]);
+
+  return <div>{processedData}</div>;
+});
+
+// ✅ Good - Lazy loading
+const LazyComponent = lazy(() => import('./HeavyComponent'));
+```
+
+## Documentation Standards
+
+### Code Documentation
+
+- **JSDoc**: Document complex functions and classes
+- **README**: Maintain feature-level documentation
+- **Type Comments**: Add comments for complex types
+
+```typescript
+/**
+ * Processes user data and enriches it with additional information
+ * @param userData - The raw user data from the form
+ * @param enrichmentOptions - Options for data enrichment
+ * @returns Promise resolving to enriched user data
+ * @throws {ValidationError} When user data is invalid
+ */
+export async function enrichUserData(
+  userData: RawUserData,
+  enrichmentOptions: EnrichmentOptions
+): Promise<EnrichedUserData> {
+  // implementation
+}
+```
+
+description:
+globs:
+alwaysApply: false
+---

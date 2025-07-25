@@ -1,0 +1,463 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Clerk handles authentication - simplified user model
+model User {
+  id        String   @id // Clerk user ID 
+  email     String   @unique
+  name      String?
+  imageUrl  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  companies        Company[]
+  seoReports       SEOReport[]
+  searchQueries    SearchQuery[]
+  agentRuns        AgentRun[]
+  agentDefinitions AgentDefinition[]
+  brandAnalyses    BrandAnalysis[]
+  
+  // New relations from merged schema
+  chatbots         Chatbot[]
+  chatbotQueries   ChatbotQuery[]
+  conversations    Conversation[]
+  messages         Message[]
+  messageFeedback  MessageFeedback[]
+  userSettings     UserSettings?
+  usageRecords     UsageRecord[]
+}
+
+// Fire-Enrich Company enrichment
+model Company {
+  id          String   @id @default(cuid())
+  name        String
+  domain      String?
+  website     String?
+  description String?
+  industry    String?
+  size        String?
+  location    String?
+  founded     String?
+  funding     String?
+  techStack   String[] // Array of technologies
+  metrics     Json?    // Key metrics as JSON
+  contacts    Json?    // Contact information as JSON
+  
+  // Metadata
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Source tracking
+  sourceEmail String?
+  sourceData  Json?    // Original enrichment data
+  
+  @@index([userId])
+  @@index([domain])
+}
+
+// SEO-Stash audit results
+model SEOReport {
+  id          String   @id @default(cuid())
+  url         String
+  title       String?
+  description String?
+  
+  // SEO scores
+  seoScore       Int?
+  performanceScore Int?
+  accessibilityScore Int?
+  bestPracticesScore Int?
+  
+  // Core Web Vitals
+  lcp         Float? // Largest Contentful Paint
+  cls         Float? // Cumulative Layout Shift
+  fid         Float? // First Input Delay
+  
+  // Technical details
+  metaTags    Json?
+  headings    Json?
+  images      Json?
+  links       Json?
+  
+  // AI Analysis
+  aiAnalysis  String? @db.Text
+  suggestions String? @db.Text
+  
+  // Metadata
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([url])
+}
+
+// Sentient-Digital search results
+model SearchQuery {
+  id        String   @id @default(cuid())
+  query     String
+  model     String   // AI model used
+  mode      String?  // search mode
+  
+  // Results
+  answer    String?  @db.Text
+  sources   Json?    // Array of sources
+  relatedQuestions Json? // Related questions
+  
+  // Metadata
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// Agent-Cloud custom agent definitions
+model AgentDefinition {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  type        String   // "enrichment", "search", "seo", "custom"
+  
+  // Configuration
+  config      Json     // Agent configuration as JSON
+  prompts     Json?    // Custom prompts
+  tools       Json?    // Available tools
+  
+  // Status
+  isActive    Boolean  @default(true)
+  
+  // Metadata
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  runs        AgentRun[]
+  
+  @@index([userId])
+  @@index([type])
+}
+
+// Agent execution telemetry
+model AgentRun {
+  id             String   @id @default(cuid())
+  agentId        String?
+  agentType      String   // "enrichment", "search", "seo", "custom"
+  
+  // Input/Output
+  input          Json
+  output         Json?
+  
+  // Execution details
+  status         String   // "pending", "running", "completed", "failed"
+  duration       Int?     // Duration in milliseconds
+  tokensUsed     Int?
+  cost           Float?
+  
+  // Error handling
+  error          String?  @db.Text
+  
+  // Context
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  
+  // Metadata
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  agent          AgentDefinition? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+  usageRecords   UsageRecord[]
+  createdAt      DateTime @default(now())
+  completedAt    DateTime?
+  
+  @@index([userId])
+  @@index([agentType])
+  @@index([status])
+  @@index([createdAt])
+  @@index([conversationId])
+}
+
+// Brand Monitor Analysis - for brand visibility tracking
+model BrandAnalysis {
+  id           String   @id @default(cuid())
+  url          String
+  companyName  String?
+  industry     String?
+  
+  // Analysis data
+  analysisData Json?    // Full analysis results with visibility scores
+  competitors  Json?    // Competitor data and rankings
+  prompts      Json?    // Analysis prompts used
+  
+  // Provider results
+  providerResults Json? // Results from different AI providers
+  
+  // Metrics
+  visibilityScore   Int?     // Overall brand visibility score (0-100)
+  averagePosition   Float?   // Average ranking position
+  shareOfVoice      Float?   // Share of voice percentage
+  sentimentScore    Float?   // Brand sentiment score
+  creditsUsed       Int      @default(10)
+  
+  // Metadata
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([url])
+  @@index([createdAt])
+  @@index([visibilityScore])
+}
+
+// ============================================================================
+// FIRESTARTER SYSTEM - Replaces in-memory storage
+// ============================================================================
+
+// Firestarter chatbots - replaces Map-based storage in FirestarterService
+model Chatbot {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  namespace   String   @unique // Upstash namespace
+  sourceUrl   String   // Original crawled URL
+  
+  // Configuration
+  crawlLimit    Int      @default(100)
+  includePaths  Json?    // Array of paths to include
+  excludePaths  Json?    // Array of paths to exclude
+  scrapeOptions Json?    // Additional scrape configuration
+  
+  // Status and metrics
+  status        String   @default("training") // "training", "active", "failed", "inactive"
+  totalPages    Int      @default(0)
+  indexedPages  Int      @default(0)
+  lastCrawlAt   DateTime?
+  
+  // Usage tracking
+  queryCount      Int @default(0)
+  totalTokensUsed Int @default(0)
+  
+  // Metadata
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  crawlJobs CrawlJob[]
+  queries   ChatbotQuery[]
+  
+  @@index([userId])
+  @@index([namespace])
+  @@index([status])
+  @@index([createdAt])
+}
+
+// Crawl jobs - replaces Map-based storage in FirestarterService
+model CrawlJob {
+  id             String   @id @default(cuid())
+  firecrawlJobId String?  // External Firecrawl job ID
+  
+  // Status tracking
+  status         String   @default("pending") // "pending", "processing", "completed", "failed"
+  progress       Float    @default(0) // 0-100%
+  totalPages     Int?
+  processedPages Int      @default(0)
+  failedPages    Int      @default(0)
+  
+  // Results
+  crawledUrls   Json?    // Array of successfully crawled URLs
+  failedUrls    Json?    // Array of failed URLs with reasons
+  extractedData Json?    // Extracted content data
+  
+  // Error handling
+  error      String?
+  retryCount Int     @default(0)
+  
+  // Timestamps
+  startedAt   DateTime?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  
+  // Relations
+  chatbotId String
+  chatbot   Chatbot @relation(fields: [chatbotId], references: [id], onDelete: Cascade)
+  
+  @@index([chatbotId])
+  @@index([status])
+  @@index([firecrawlJobId])
+  @@index([createdAt])
+}
+
+// Chatbot query history
+model ChatbotQuery {
+  id           String   @id @default(cuid())
+  query        String
+  response     String?
+  sources      Json?    // Sources used in response
+  tokensUsed   Int?
+  responseTime Int?     // milliseconds
+  model        String?
+  
+  // Relations
+  chatbotId String
+  chatbot   Chatbot @relation(fields: [chatbotId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  
+  @@index([chatbotId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// CHAT & CONVERSATION SYSTEM - From Drizzle schema
+// ============================================================================
+
+// Chat conversations/threads
+model Conversation {
+  id             String    @id @default(cuid())
+  title          String?
+  model          String?   // AI model used
+  systemPrompt   String?   @db.Text // Custom system prompt
+  isArchived     Boolean   @default(false)
+  lastMessageAt  DateTime?
+  messageCount   Int       @default(0)
+  tokenCount     Int       @default(0)
+  
+  // Relations
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages     Message[]
+  agentRuns    AgentRun[]
+  usageRecords UsageRecord[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+  @@index([lastMessageAt])
+  @@index([createdAt])
+}
+
+// Individual chat messages
+model Message {
+  id              String   @id @default(cuid())
+  role            String   // "user" or "assistant"
+  content         String   @db.Text
+  tokenCount      Int?
+  model           String?  // Model used for this message
+  metadata        Json?    // Function calls, tool usage, etc.
+  parentMessageId String?  // For threaded conversations
+  
+  // Relations
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  feedback       MessageFeedback[]
+  parentMessage  Message?     @relation("MessageThread", fields: [parentMessageId], references: [id])
+  childMessages  Message[]    @relation("MessageThread")
+  
+  createdAt DateTime @default(now())
+  
+  @@index([conversationId])
+  @@index([userId])
+  @@index([createdAt])
+  @@index([parentMessageId])
+}
+
+// Message feedback and ratings
+model MessageFeedback {
+  id         String   @id @default(cuid())
+  rating     Int?     // 1-5 rating
+  feedback   String?  // Text feedback
+  helpful    Boolean? // Thumbs up/down
+  categories Json?    // Feedback categories
+  
+  // Relations
+  messageId String
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@index([messageId])
+  @@index([userId])
+}
+
+// ============================================================================
+// USER SETTINGS & PREFERENCES
+// ============================================================================
+
+// User application settings
+model UserSettings {
+  id                 String   @id @default(cuid())
+  theme              String   @default("light") // "light" or "dark"
+  emailNotifications Boolean  @default(true)
+  marketingEmails    Boolean  @default(false)
+  defaultModel       String   @default("gpt-3.5-turbo")
+  apiLimits          Json?    // Usage limits and quotas
+  preferences        Json?    // UI preferences, etc.
+  
+  // Relations
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId])
+}
+
+// ============================================================================
+// USAGE & BILLING TRACKING
+// ============================================================================
+
+// API usage tracking
+model UsageRecord {
+  id           String   @id @default(cuid())
+  service      String   // 'openai', 'anthropic', 'firecrawl', etc.
+  operation    String   // 'chat', 'completion', 'crawl', etc.
+  
+  // Usage metrics
+  tokensUsed   Int      @default(0)
+  requestCount Int      @default(1)
+  cost         Float    @default(0)
+  
+  // Context
+  agentRunId     String?
+  agentRun       AgentRun?     @relation(fields: [agentRunId], references: [id], onDelete: SetNull)
+  conversationId String?
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  
+  // Metadata
+  metadata Json? // Additional usage context
+  
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt DateTime @default(now())
+  
+  @@index([userId])
+  @@index([service])
+  @@index([createdAt])
+  @@index([agentRunId])
+}

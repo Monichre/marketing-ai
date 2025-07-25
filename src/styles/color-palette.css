@@ -1,0 +1,185 @@
+/* Marketing AI - Sophisticated Light Color Palette */
+:root {
+  /* CSS HEX - INVERTED */
+  --raisin-black: #d5d7d7ff;
+  --night: #ebeae8ff;
+  --night-2: #eae9e6ff;
+  --jet: #cdcccbff;
+  --night-3: #ede6ebff;
+
+  /* CSS HSL - INVERTED */
+  --raisin-black-hsl: hsla(0, 2%, 84%, 1);
+  --night-hsl: hsla(220, 7%, 92%, 1);
+  --night-2-hsl: hsla(225, 9%, 91%, 1);
+  --jet-hsl: hsla(210, 2%, 80%, 1);
+  --night-3-hsl: hsla(210, 5%, 93%, 1);
+
+  /* Semantic Color Mappings */
+  --color-primary-bg: var(--night-3);
+  --color-secondary-bg: var(--night);
+  --color-tertiary-bg: var(--night-2);
+  --color-border: var(--jet);
+  --color-accent: var(--raisin-black);
+  
+  /* Interactive States */
+  --color-hover-bg: var(--night-2);
+  --color-active-bg: var(--jet);
+  --color-focus-border: var(--raisin-black);
+  
+  /* Text Colors (contrasting for readability) */
+  --color-text-primary: #2d2d2d;
+  --color-text-secondary: #525252;
+  --color-text-muted: #737373;
+  
+  /* Gradients - Original */
+  --gradient-subtle: linear-gradient(135deg, var(--night-3), var(--night), var(--night-2));
+  --gradient-card: linear-gradient(180deg, var(--night-3) 0%, var(--night) 100%);
+  --gradient-border: linear-gradient(90deg, var(--jet), var(--raisin-black), var(--jet));
+  
+  /* Blue Gradients - New */
+  --gradient-blue-horizontal: linear-gradient(to right, #303AB2, #418FDE, #151F6D);
+  --gradient-blue-vertical: linear-gradient(to bottom, #303AB2, #418FDE, #151F6D);
+  --gradient-blue-diagonal: linear-gradient(45deg, #303AB2, #418FDE, #151F6D);
+  --gradient-blue-custom-stops: linear-gradient(to right, #303AB2 0%, #418FDE 50%, #151F6D 100%);
+  
+  /* Blue Gradient Variations */
+  --gradient-blue-reverse-horizontal: linear-gradient(to left, #303AB2, #418FDE, #151F6D);
+  --gradient-blue-reverse-vertical: linear-gradient(to top, #303AB2, #418FDE, #151F6D);
+  --gradient-blue-diagonal-reverse: linear-gradient(-45deg, #303AB2, #418FDE, #151F6D);
+  --gradient-blue-radial: radial-gradient(circle, #303AB2, #418FDE, #151F6D);
+  
+  /* Three-Column Layout Dark Theme Variables */
+  --bg-primary: #1C1C1E;
+  --bg-secondary: #2C2C2E;
+  --bg-tertiary: #38383A;
+  --text-primary: #FFFFFF;
+  --text-secondary: #8E8E93;
+  --text-tertiary: #636366;
+  --border-primary: #38383A;
+  --border-secondary: #48484A;
+  --accent-blue: #007AFF;
+  --icon-primary: #8E8E93;
+  --icon-secondary: #636366;
+}
+
+/* Component-specific applications */
+.palette-primary-bg {
+  background-color: var(--color-primary-bg);
+}
+
+.palette-secondary-bg {
+  background-color: var(--color-secondary-bg);
+}
+
+.palette-tertiary-bg {
+  background-color: var(--color-tertiary-bg);
+}
+
+.palette-border {
+  border-color: var(--color-border);
+}
+
+.palette-gradient-subtle {
+  background: var(--gradient-subtle);
+}
+
+.palette-gradient-card {
+  background: var(--gradient-card);
+}
+
+/* Blue Gradient Utility Classes */
+.gradient-blue-horizontal {
+  background: var(--gradient-blue-horizontal);
+}
+
+.gradient-blue-vertical {
+  background: var(--gradient-blue-vertical);
+}
+
+.gradient-blue-diagonal {
+  background: var(--gradient-blue-diagonal);
+}
+
+.gradient-blue-custom-stops {
+  background: var(--gradient-blue-custom-stops);
+}
+
+.gradient-blue-reverse-horizontal {
+  background: var(--gradient-blue-reverse-horizontal);
+}
+
+.gradient-blue-reverse-vertical {
+  background: var(--gradient-blue-reverse-vertical);
+}
+
+.gradient-blue-diagonal-reverse {
+  background: var(--gradient-blue-diagonal-reverse);
+}
+
+.gradient-blue-radial {
+  background: var(--gradient-blue-radial);
+}
+
+.palette-text-primary {
+  color: var(--color-text-primary);
+}
+
+.palette-text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.palette-text-muted {
+  color: var(--color-text-muted);
+}
+
+/* Interactive states */
+.palette-interactive {
+  transition: all 0.2s ease;
+}
+
+.palette-interactive:hover {
+  background-color: var(--color-hover-bg);
+}
+
+.palette-interactive:active {
+  background-color: var(--color-active-bg);
+}
+
+.palette-interactive:focus {
+  outline: 2px solid var(--color-focus-border);
+  outline-offset: 2px;
+}
+
+/* Card components with the palette */
+.palette-card {
+  background: var(--gradient-card);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(10px);
+}
+
+.palette-card-subtle {
+  background: var(--gradient-subtle);
+  border: 1px solid var(--color-border);
+}
+
+/* Blue gradient card variations */
+.palette-card-blue-horizontal {
+  background: var(--gradient-blue-horizontal);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(10px);
+  color: white; /* Ensure text is readable on blue background */
+}
+
+.palette-card-blue-vertical {
+  background: var(--gradient-blue-vertical);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(10px);
+  color: white;
+}
+
+.palette-card-blue-diagonal {
+  background: var(--gradient-blue-diagonal);
+  border: 1px solid var(--color-border);
+  backdrop-filter: blur(10px);
+  color: white;
+} 

@@ -1,0 +1,353 @@
+---
+description: AI rules derived by SpecStory from the project AI interaction history
+globs: *
+---
+
+<headers/>
+
+## VISUAL_SPEC.md
+
+### 1. Global Canvas & Grid
+
+- **Viewport dimensions**: 1440px × 900px
+- **Layout system**: 3-column flex layout with gaps
+  - Left sidebar: 256px fixed width
+  - Center content: Flexible (1fr)
+  - Right sidebar: 516px fixed width
+- **Column gaps**: 1px (border/separator between columns)
+- **Container**: Full viewport, no outer margins
+- **Column separators**: 1px solid borders (#38383A)
+
+### 2. Color Tokens
+
+| Token name | Hex | Usage examples |
+|------------|-----|----------------|
+| --bg-app | #161618 | App container background |
+| --bg-sidebar | #161618 | Left sidebar background |
+| --bg-content | #1C1C1E | Center content background |
+| --bg-panel | #2C2C2E | Right panel background |
+| --bg-hover | #2A2A2C | Hover states |
+| --bg-selected | #2A2A2C | Selected items |
+| --text-primary | #FFFFFF | Primary text |
+| --text-secondary | #8E8E93 | Secondary text |
+| --text-tertiary | #636366 | Muted text |
+| --text-placeholder | #636366 | Input placeholders |
+| --border-default | #38383A | Column dividers |
+| --border-subtle | #2C2C2E | Component borders |
+| --accent-primary | #007AFF | Interactive elements |
+| --icon-default | #8E8E93 | Icon color |
+| --icon-active | #FFFFFF | Active icons |
+
+### 3. Typography Scale
+
+| Token | Font | Weight | Size | Line Height | Letter Spacing |
+|-------|------|--------|------|-------------|----------------|
+| text-display | System UI | 600 | 36px | 44px | -0.02em |
+| text-body | System UI | 400 | 14px | 20px | 0 |
+| text-small | System UI | 400 | 12px | 16px | 0 |
+| text-caption | System UI | 400 | 11px | 14px | 0.06em |
+| text-button | System UI | 500 | 14px | 20px | 0 |
+| text-label | System UI | 500 | 12px | 16px | 0.05em |
+
+### 4. Component Inventory
+
+#### AppLayout
+- **Structure**: Flexbox container
+- **Direction**: row
+- **Height**: 100vh
+- **Width**: 100vw
+- **Gap**: 0 (columns separated by borders)
+```
+┌─────────────┬─────────────────┬─────────────┐
+│   Sidebar   │  Main Content   │    Panel    │
+│   (256px)   │    (flex: 1)    │   (516px)   │
+└─────────────┴─────────────────┴─────────────┘
+```
+
+#### LeftSidebar
+- **Width**: 256px
+- **Height**: 100vh
+- **Background**: --bg-sidebar
+- **Border-right**: 1px solid --border-default
+- **Sections**:
+  - Header: 52px height
+  - Search: 52px height, 16px padding
+  - Navigation: flex-1
+  - Footer: auto height
+
+#### CenterContent
+- **Width**: flex: 1
+- **Min-width**: 400px
+- **Height**: 100vh
+- **Background**: --bg-content
+- **Padding**: 60px 40px
+- **Display**: flex center
+- **Border-right**: 1px solid --border-default
+
+#### RightPanel
+- **Width**: 516px
+- **Height**: 100vh
+- **Background**: --bg-panel
+- **Structure**:
+  - Header: 52px fixed height
+  - Content: flex-1 with scroll
+  - Footer: auto height
+
+#### SearchInput
+- **Height**: 36px
+- **Margin**: 8px 16px
+- **Padding**: 8px 12px 8px 36px
+- **Border-radius**: 8px
+- **Background**: rgba(255,255,255,0.05)
+- **Icon position**: absolute, left 12px
+
+#### NavItem
+- **Height**: 32px
+- **Padding**: 6px 16px
+- **Display**: flex align-center
+- **Gap**: 8px
+- **Border-radius**: 6px (on hover/active)
+- **Margin**: 0 8px
+
+#### TreeItem
+- **Min-height**: 44px
+- **Padding**: 12px 16px
+- **Indent levels**: 24px per level
+- **Display**: flex align-center
+- **Gap**: 8px
+
+#### ChatHeader
+- **Height**: 52px
+- **Padding**: 0 16px
+- **Display**: flex justify-between align-center
+- **Border-bottom**: 1px solid --border-subtle
+
+#### ChatInput
+- **Min-height**: 52px
+- **Padding**: 16px
+- **Background**: --bg-panel
+- **Border-top**: 1px solid --border-subtle
+- **Textarea**: flex-1, transparent bg
+
+#### ToolbarButton
+- **Size**: 32px × 32px
+- **Border-radius**: 6px
+- **Display**: flex center
+- **Icon**: 20px × 20px
+
+### 5. Layout & Spacing Details
+
+#### Global Layout Rules
+- **Container**: 100vw × 100vh
+- **Overflow**: hidden on container
+- **Column overflow**: 
+  - Left sidebar: auto scroll
+  - Center: auto scroll
+  - Right panel content: auto scroll
+
+#### Spacing System
+- **Base unit**: 4px
+- **Common spacings**:
+  - xs: 4px
+  - sm: 8px
+  - md: 16px
+  - lg: 24px
+  - xl: 32px
+  - 2xl: 40px
+  - 3xl: 60px
+
+#### Flex Configurations
+```css
+.app-layout {
+  display: flex;
+  flex-direction: row;
+  height: 100vh;
+  width: 100vw;
+}
+
+.sidebar-left {
+  flex: 0 0 256px;
+  display: flex;
+  flex-direction: column;
+}
+
+.content-center {
+  flex: 1 1 auto;
+  min-width: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.panel-right {
+  flex: 0 0 516px;
+  display: flex;
+  flex-direction: column;
+}
+```
+
+### 6. Interaction & Motion Cues
+
+- **Hover transitions**: 150ms ease-out
+- **Hover behaviors**:
+  - Nav items: background --bg-hover
+  - Buttons: background --bg-hover
+  - List items: background --bg-hover
+- **Active states**: Same as hover but persistent
+- **Resize behavior**: Center column absorbs all width changes
+- **Scroll**: Independent scroll per column
+
+### 7. Accessibility Checks
+
+- **Contrast ratios**:
+  - White on #1C1C1E: 17.5:1 (AAA)
+  - #8E8E93 on #161618: 7.2:1 (AA)
+  - #636366 on #161618: 4.5:1 (AA)
+- **Focus indicators**: 2px outline, 2px offset
+- **Keyboard navigation**: Tab through interactive elements
+- **Screen reader landmarks**:
+  - nav: Left sidebar
+  - main: Center content
+  - complementary: Right panel
+
+### 8. Responsive Hints
+
+- **Breakpoints**:
+  - Desktop: > 1200px (current view)
+  - Tablet: 768px - 1200px
+  - Mobile: < 768px
+- **Responsive behavior**:
+  - Sidebars become overlays on smaller screens
+  - Center content takes full width when sidebars hidden
+  - Minimum supported width: 375px
+
+### 9. Assets & Iconography
+
+#### Icon System
+- **Size**: 16px (nav), 20px (toolbar)
+- **Stroke width**: 1.5px (16px), 2px (20px)
+- **Style**: Outlined/line icons
+- **Color**: --icon-default, --icon-active on hover/active
+
+#### Icon Inventory
+- Navigation: Search, Capture, Chat, Trash
+- Actions: Share, Copy, Pin, Close, Add
+- UI: ChevronRight, ChevronDown, MoreHorizontal
+- Input: Emoji, Microphone, Send
+- Status: Flash (AI indicator)
+
+### 10. Open Questions
+
+1. Should the column widths be configurable/resizable by users?
+2. What's the minimum width for the center content area?
+3. Are the sidebars collapsible to icons-only mode?
+4. Should column separators be draggable for resizing?
+5. What happens when content in center area exceeds the title?
+6. Is there a maximum width constraint for the overall layout?
+7. Should sidebars remember their open/closed state?
+8. Are there responsive breakpoints beyond mobile/tablet/desktop?
+
+## WORKFLOW & RELEASE RULES
+
+- The filename should follow PascalCase. For example: `CopilotKitFrontendActions.md`
+
+## FORMATTING RULES
+
+- Use clear Document Structure with proper heading hierarchy using # and ##.
+- Enhance Readability by organizing content into logical sections with descriptive headings.
+- Use better Visual Organization with bullet points, blockquotes, and emphasis for key information.
+- Use code Block Formatting to properly format TypeScript/React code examples with syntax highlighting.
+- Organize Installation Instructions clearly, especially for multiple package managers.
+- Use Professional Styling with emojis, callout boxes, and consistent formatting.
+
+## NEW FEATURES & INTEGRATIONS
+
+- **Firestarter Integration:** Integrate the Firestarter instant chatbot feature from https://github.com/mendableai/firestarter.
+- When integrating new features, create a feature module structure with components, hooks, and lib directories (e.g., `src/features/firestarter/components`, `src/features/firestarter/hooks`, `src/features/firestarter/lib`).
+
+## DEBUGGING
+
+- When encountering TypeScript errors, carefully examine the error message and the surrounding code to understand the context and identify the issue. Pay close attention to syntax, type mismatches, and incorrect usage of language features like object destructuring and type assertions.
+- **Object Destructuring**: When destructuring objects in TypeScript/JavaScript, use the colon `:` syntax to rename properties. The `as` keyword is not valid for renaming during destructuring.
+
+  **Incorrect:**
+  ```typescript
+  search: searchPipelines as searchRegisteredPipelines,  // ❌ Invalid syntax
+  ```
+
+  **Correct:**
+  ```typescript
+  search: searchRegisteredPipelines,  // ✅ Proper destructuring rename
+  ```
+- **JSX Syntax**: When using JSX syntax in a file, ensure that React is imported at the top of the file:
+  ```typescript
+  import React from "react";
+  ```
+  This allows TypeScript to correctly recognize and transpile JSX elements.
+
+- **Module Resolution**: When encountering "Module not found" errors, ensure that the required packages are installed. For example, if the error message indicates that 'radix-ui' cannot be resolved, run the following command to install it:
+  ```bash
+  npm install radix-ui
+  # or
+  yarn add radix-ui
+  # or
+  pnpm add radix-ui
+  ```
+- **Radix UI Imports**: When using Radix UI components, import them from their specific package names (e.g., `@radix-ui/react-scroll-area`), not from a generic `radix-ui` package.
+
+  **Incorrect:**
+  ```typescript
+  import { ScrollArea as ScrollAreaPrimitive } from "radix-ui"
+  ```
+
+  **Correct:**
+  ```typescript
+  import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area"
+  ```
+
+## CENTER CONTENT RULES
+
+- All content in the middle container must be present at the bottom of the container instead of at the top. This can be achieved using flexbox properties such as `align-items: flex-end` or `justify-content: flex-end` depending on the layout direction.
+- The system should keep our dark UI theme.
+- When implementing this rule, use `justify-end` on the main content container (`flex-1 flex flex-col justify-end px-10 py-[60px]`) to push all content to the bottom of the available vertical space.
+- Remove `flex-1` from the inner content wrapper (`w-full max-w-4xl mx-auto flex flex-col`) to ensure the content takes only the space it needs rather than expanding to fill all available space.
+
+## API KEY HANDLING
+
+- **Environment Variables**: Always store API keys securely in environment variables (e.g., in a `.env.local` file). This prevents accidental exposure of keys in your codebase.
+
+- **Firecrawl API Key**: The application requires a Firecrawl API key for web scraping functionality. Ensure the `FIRECRAWL_API_KEY` environment variable is set. Get the API key from [firecrawl.dev](https://firecrawl.dev).
+
+- **OpenAI API Key**: The application requires an OpenAI API key. Ensure the `OPENAI_API_KEY` environment variable is set. Get the API key from [platform.openai.com](https://platform.openai.com/api-keys).
+
+- **Local Storage (Temporary - Not Recommended for Production)**: As a temporary measure, API keys can be stored in local storage for quick testing. However, this is not recommended for production environments.
+
+- **API Key Setup Component**: If API keys are missing from environment variables or local storage, display an API Key Setup Component that prompts the user to enter the keys. The component should:
+    - Check for API keys in localStorage and environment variables.
+    - Provide input fields for Firecrawl and OpenAI API keys.
+    - Include links to get the API keys (Firecrawl: [firecrawl.dev](https://firecrawl.dev), OpenAI: [platform.openai.com/api-keys]).
+    - Store keys securely in localStorage for immediate use.
+    - Show a confirmation message when keys are configured.
+    - Allow updating keys if needed.
+
+## FIRE-ENRICH FUNCTIONALITY
+
+- Ensure complete functionality for `@/fire-enrich` and `@/fire-enrich` modules.
+- **Import Paths**: Ensure correct import paths for types and components within the `@/fire-enrich` module. Specifically, verify that components import types from `src/lib/fireEnrich/types/index.ts` instead of incorrect paths like `@/lib/types`.
+- **Troubleshooting**: If nothing happens when uploading a file to `@/fire-enrich`, verify:
+  - The file is being correctly uploaded and processed by the backend.
+  - The necessary API keys (Firecrawl and OpenAI) are correctly configured.
+  - There are no errors in the browser console or server logs.
+  - The file format is supported and the file is not corrupted.
+- **Registry Context Binding**: When using methods from a registry (e.g., `PipelineRegistryImpl`), ensure the `this` context is correctly bound. When methods are destructured from an object, they lose their `this` binding. To avoid this, use arrow functions for class methods that need to maintain their `this` context.
+
+  **Incorrect:**
+  ```typescript
+  getActive(): Pipeline[] { ... }
+  ```
+
+  **Correct:**
+  ```typescript
+  getActive = (): Pipeline[] => { ... }
+  ```
+- **Module Resolution Errors**: If encountering "Module not found" errors during build, double-check the import paths and ensure the necessary modules are installed.

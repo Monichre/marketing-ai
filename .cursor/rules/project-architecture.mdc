@@ -1,0 +1,119 @@
+# Marketing AI Project Architecture
+
+## Project Structure Overview
+
+This is a Next.js 14+ marketing AI application with a modular feature-based architecture. The project follows SOLID principles and uses TypeScript throughout.
+
+### Core Directory Structure
+
+```
+src/
+├── app/                    # Next.js App Router pages
+├── components/            # Reusable UI components
+│   ├── ui/               # shadcn/ui components
+│   └── layout/           # Layout-specific components
+├── features/             # Feature modules (main business logic)
+├── lib/                  # Core utilities and services
+├── hooks/                # Custom React hooks
+├── styles/               # Global styles and CSS
+└── utils/                # Utility functions
+```
+
+### Feature Module Architecture
+
+Each feature follows a consistent structure:
+
+```
+src/features/[feature-name]/
+├── components/           # Feature-specific components
+├── hooks/               # Feature-specific hooks
+├── lib/                 # Feature logic and utilities
+│   ├── actions.ts       # Server actions
+│   ├── types.ts         # TypeScript types
+│   └── utils.ts         # Utility functions
+├── [feature-name].tsx   # Main feature component
+└── README.md           # Feature documentation
+```
+
+### Key Features
+
+- **Agent Sandbox**: AI agent interaction and processing
+- **Document Processing**: PDF and document analysis
+- **Fire Enrich**: CSV data enrichment with AI agents
+- **Firestarter**: Instant chatbot creation
+- **SEO Audit**: Website analysis and optimization
+- **Web Scrapers**: Data extraction from web sources
+
+## Import Path Conventions
+
+- Use `@/` for absolute imports from `src/`
+- Feature imports: `@/features/[feature-name]/...`
+- Component imports: `@/components/...`
+- Utility imports: `@/lib/...` or `@/utils/...`
+- Hook imports: `@/hooks/...`
+
+## File Naming Conventions
+
+- **React Components**: PascalCase (e.g., `UserProfile.tsx`)
+- **Hooks**: camelCase with `use` prefix (e.g., `useAuthState.ts`)
+- **Utilities**: kebab-case (e.g., `api-client.ts`)
+- **Types**: PascalCase (e.g., `UserTypes.ts`)
+- **Constants**: UPPER_SNAKE_CASE (e.g., `API_ENDPOINTS.ts`)
+- **Directories**: kebab-case (e.g., `user-profile/`)
+
+## Component Architecture
+
+### Layout System
+
+The application uses a three-column layout system:
+
+- **Left Sidebar**: 256px fixed width for navigation
+- **Center Content**: Flexible width for main content
+- **Right Panel**: 516px fixed width for secondary content
+
+### Component Patterns
+
+1. **Composition over Inheritance**: Use React composition patterns
+2. **Single Responsibility**: Each component has one clear purpose
+3. **Props Interface**: Define clear TypeScript interfaces for props
+4. **Error Boundaries**: Implement error handling where appropriate
+
+## State Management
+
+- **Server State**: Use React Server Components where possible
+- **Client State**: React hooks (useState, useReducer)
+- **Form State**: React Hook Form for complex forms
+- **Global State**: Context API for shared state
+
+## API Integration
+
+- **Server Actions**: Use Next.js server actions for mutations
+- **API Routes**: RESTful API endpoints in `app/api/`
+- **External APIs**: Firecrawl, OpenAI, and other third-party services
+- **Error Handling**: Consistent error handling patterns
+
+## Performance Considerations
+
+- **Code Splitting**: Feature-based code splitting
+- **Lazy Loading**: Dynamic imports for heavy components
+- **Caching**: Implement appropriate caching strategies
+- **Bundle Size**: Monitor and optimize bundle size
+
+## Security Guidelines
+
+- **API Keys**: Store in environment variables, never in code
+- **Input Validation**: Validate all user inputs
+- **CORS**: Configure CORS policies appropriately
+- **Authentication**: Implement proper auth flows
+
+## Testing Strategy
+
+- **Unit Tests**: Test individual components and utilities
+- **Integration Tests**: Test feature workflows
+- **E2E Tests**: Test critical user journeys
+- **Type Safety**: Leverage TypeScript for compile-time checks
+description:
+globs:
+alwaysApply: false
+
+---

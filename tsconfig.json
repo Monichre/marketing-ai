@@ -20,20 +20,25 @@
         "name": "next"
       }
     ],
+    
+    "baseUrl": ".",
     "paths": {
-      "@/*": ["./*"]
+
+      "@/*": ["./src/*"]
     }
   },
   "include": [
     "next-env.d.ts",
     "app/**/*.ts",
     "app/**/*.tsx",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     "components/**/*.ts",
     "components/**/*.tsx",
     "pages/**/*.ts",
     "pages/**/*.tsx",
     ".next/types/**/*.ts"
-  ],
+, "src/features/processing-pipelines/web-scrapers/cheerio/cheerio-scraper.tsz"  ],
   "exclude": [
     "node_modules",
     ".next",

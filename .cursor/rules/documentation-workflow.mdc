@@ -1,0 +1,363 @@
+# Documentation Standards and Workflow Guidelines
+
+## Documentation Philosophy
+
+### Step-by-Step Planning Approach
+
+For every development request, follow this structured approach:
+
+1. **Begin with step-by-step planning**
+2. **Write detailed pseudocode before implementation**
+3. **Save pseudocode to `{FeatureName}_PSEUDOCODE.md`**
+4. **Document completed work in `{FeatureName}.md`**
+
+### File Naming Conventions
+
+- **Documentation Files**: Use PascalCase (e.g., `UserAuthenticationSystem.md`)
+- **Pseudocode Files**: Use PascalCase with `_PSEUDOCODE` suffix (e.g., `UserAuthenticationSystem_PSEUDOCODE.md`)
+- **Feature Documentation**: Match the feature name exactly (e.g., `FireEnrichSystem.md`)
+
+## Documentation Structure
+
+### Feature Documentation Template
+
+```markdown
+# {Feature Name}
+
+## Overview
+Brief description of the feature and its purpose.
+
+## Architecture
+Description of the system architecture and key components.
+
+### Key Components
+- **Component 1**: Description and responsibility
+- **Component 2**: Description and responsibility
+- **Component 3**: Description and responsibility
+
+## Data Flow
+Explanation of how data flows through the system.
+
+## API Endpoints
+List of relevant API endpoints and their purposes.
+
+## Integration Points
+How this feature integrates with other parts of the system.
+
+## Performance Considerations
+Any performance optimizations or considerations.
+
+## Security Considerations
+Security measures and best practices implemented.
+
+## Testing Strategy
+Approach to testing this feature.
+
+## Deployment Notes
+Any special deployment considerations.
+
+## Future Enhancements
+Planned improvements or extensions.
+```
+
+### Pseudocode Template
+
+```markdown
+# {Feature Name} - Pseudocode
+
+## High-Level Algorithm
+
+1. **Initialize System**
+   - Set up dependencies
+   - Configure services
+   - Validate prerequisites
+
+2. **Main Processing Loop**
+   - Input validation
+   - Core processing logic
+   - Output generation
+
+3. **Error Handling**
+   - Catch and handle exceptions
+   - Provide meaningful error messages
+   - Implement retry logic where appropriate
+
+## Detailed Implementation Steps
+
+### Step 1: {Step Name}
+```
+
+FUNCTION stepName(input):
+  VALIDATE input
+  IF invalid:
+    RETURN error
+  
+  PROCESS input
+  RETURN result
+
+```
+
+### Step 2: {Step Name}
+```
+
+FUNCTION stepName(input):
+  // Detailed pseudocode here
+
+```
+
+## Data Structures
+
+### {Structure Name}
+```
+
+INTERFACE StructureName:
+  property1: Type
+  property2: Type
+  method1(): ReturnType
+
+```
+
+## Error Handling Strategy
+
+1. **Input Validation**
+   - Check required fields
+   - Validate data types
+   - Verify business rules
+
+2. **Exception Handling**
+   - Catch specific exceptions
+   - Log errors appropriately
+   - Return meaningful error messages
+
+3. **Retry Logic**
+   - Implement exponential backoff
+   - Set maximum retry attempts
+   - Handle permanent failures
+
+## Performance Optimizations
+
+1. **Caching Strategy**
+   - Identify cacheable operations
+   - Set appropriate TTL values
+   - Implement cache invalidation
+
+2. **Batch Processing**
+   - Group related operations
+   - Process in optimal batch sizes
+   - Handle partial failures
+
+3. **Async Operations**
+   - Use async/await for I/O operations
+   - Implement proper error handling
+   - Consider timeout handling
+```
+
+## Code Documentation Standards
+
+### JSDoc Guidelines
+
+```typescript
+/**
+ * Processes user data and enriches it with additional information
+ * 
+ * @param userData - The raw user data from the input source
+ * @param enrichmentOptions - Configuration options for enrichment
+ * @param enrichmentOptions.includeProfile - Whether to include profile data
+ * @param enrichmentOptions.includeSocial - Whether to include social media data
+ * @returns Promise that resolves to enriched user data
+ * 
+ * @throws {ValidationError} When input data is invalid
+ * @throws {ApiError} When external API calls fail
+ * 
+ * @example
+ * ```typescript
+ * const enrichedData = await enrichUserData(
+ *   { email: 'user@example.com' },
+ *   { includeProfile: true, includeSocial: false }
+ * );
+ * ```
+ */
+export async function enrichUserData(
+  userData: RawUserData,
+  enrichmentOptions: EnrichmentOptions
+): Promise<EnrichedUserData> {
+  // Implementation
+}
+```
+
+### Inline Comments
+
+```typescript
+// ✅ Good - Explains the "why"
+// Using exponential backoff to avoid overwhelming the API
+// during high-traffic periods
+const delay = baseDelay * Math.pow(2, attempt);
+
+// ✅ Good - Clarifies complex logic
+// Transform the nested response structure into a flat array
+// for easier processing by downstream components
+const flattenedData = response.data.reduce((acc, item) => {
+  return acc.concat(item.children || []);
+}, []);
+
+// ❌ Avoid - Explains the "what" (obvious from code)
+// Increment the counter by 1
+counter++;
+```
+
+## README Standards
+
+### Feature-Level README
+
+Each feature should have a README.md file with:
+
+```markdown
+# {Feature Name}
+
+## Purpose
+What this feature does and why it exists.
+
+## Quick Start
+Minimal example to get started with the feature.
+
+## Configuration
+Required configuration and environment variables.
+
+## API Reference
+Key functions, classes, and interfaces.
+
+## Examples
+Common use cases with code examples.
+
+## Troubleshooting
+Common issues and their solutions.
+
+## Contributing
+Guidelines for contributing to this feature.
+```
+
+### Project-Level README
+
+```markdown
+# Marketing AI Platform
+
+## Overview
+High-level description of the platform and its capabilities.
+
+## Features
+- **Feature 1**: Brief description
+- **Feature 2**: Brief description
+- **Feature 3**: Brief description
+
+## Getting Started
+Step-by-step setup instructions.
+
+## Architecture
+High-level system architecture overview.
+
+## Development
+Development workflow and guidelines.
+
+## Deployment
+Deployment instructions and considerations.
+
+## API Documentation
+Link to API documentation.
+
+## Contributing
+How to contribute to the project.
+
+## License
+License information.
+```
+
+## Workflow Documentation
+
+### Task Planning Process
+
+1. **Scope Clarification**
+   - Map out exactly how you will approach the task
+   - Confirm interpretation of the objective
+   - Write a clear plan showing affected components
+
+2. **Precise Implementation Planning**
+   - Identify exact file(s) and line(s) for changes
+   - Justify each file inclusion explicitly
+   - Avoid sweeping edits across unrelated files
+
+3. **Minimal Change Strategy**
+   - Write only code directly required for the task
+   - Avoid speculative changes or "while we're here" edits
+   - Isolate logic to prevent breaking existing flows
+
+4. **Quality Assurance**
+   - Review for correctness and scope adherence
+   - Check for side effects and downstream impacts
+   - Verify alignment with existing codebase patterns
+
+### Code Review Guidelines
+
+#### What to Document in Code Reviews
+
+- **Architecture Decisions**: Why certain patterns were chosen
+- **Performance Considerations**: Any optimizations or trade-offs
+- **Security Measures**: Security-related implementations
+- **Integration Points**: How components interact
+- **Error Handling**: Exception handling strategies
+- **Testing Approach**: Testing methodology and coverage
+
+#### Review Checklist
+
+- [ ] Code follows established patterns and conventions
+- [ ] Documentation is clear and comprehensive
+- [ ] Error handling is appropriate and consistent
+- [ ] Performance implications are considered
+- [ ] Security best practices are followed
+- [ ] Tests are comprehensive and meaningful
+- [ ] API contracts are well-defined
+- [ ] Dependencies are justified and minimal
+
+## Documentation Maintenance
+
+### Version Control for Documentation
+
+- **Keep docs in sync with code**: Update documentation with code changes
+- **Version documentation**: Tag documentation versions with code releases
+- **Review documentation**: Include docs in code review process
+- **Automate where possible**: Use tools to generate API docs from code
+
+### Documentation Reviews
+
+- **Regular audits**: Periodically review documentation for accuracy
+- **User feedback**: Collect feedback on documentation quality
+- **Metrics tracking**: Monitor documentation usage and effectiveness
+- **Continuous improvement**: Iteratively improve documentation based on feedback
+
+## Best Practices Summary
+
+### Do's
+
+- ✅ Write documentation before implementing complex features
+- ✅ Use clear, descriptive headings and structure
+- ✅ Include practical examples and use cases
+- ✅ Keep documentation up-to-date with code changes
+- ✅ Use consistent formatting and style
+- ✅ Document the "why" not just the "what"
+- ✅ Include troubleshooting information
+- ✅ Provide clear setup and getting started guides
+
+### Don'ts
+
+- ❌ Don't write documentation after the fact
+- ❌ Don't use technical jargon without explanation
+- ❌ Don't create documentation without examples
+- ❌ Don't let documentation become stale
+- ❌ Don't document obvious code behavior
+- ❌ Don't create documentation that's hard to find
+- ❌ Don't skip error handling documentation
+- ❌ Don't forget to document breaking changes
+description:
+globs:
+alwaysApply: false
+
+---

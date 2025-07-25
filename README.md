@@ -1,39 +1,68 @@
-# Fire Enrich - AI-Powered Data Enrichment Tool
+# Marketing AI - Unified Platform
 
-<div align="center">
-  <img src="https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExNjJwMnF2cW5zbXBhbGV6NXBpb3lkZmVhMWEwY3hmdmt3d3ZtbWc5YSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/QhpbWI09KyFZ0rwD72/giphy.gif" alt="Fire Enrich Demo" width="100%" />
-</div>
+A comprehensive AI-powered marketing platform combining company enrichment, intelligent search, SEO auditing, and custom agent management.
 
-Turn a simple list of emails into a rich dataset with company profiles, funding data, tech stacks, and more. Powered by [Firecrawl](https://www.firecrawl.dev/) and a multi-agent AI system.
+## Features
 
-## Technologies
+- 🔥 **Fire-Enrich**: Company enrichment from email signatures using multi-agent AI
+- 🔍 **Sentient Search**: AI-powered search engine with multiple model support  
+- 📊 **SEO Audit**: Comprehensive website SEO analysis and optimization
+- 🤖 **Agent Console**: Create and manage custom AI agents
+- **Firecrawl Chatbot**: https://tools.firecrawl.dev/firestarter
 
-- **Firecrawl**: Web scraping and content aggregation
-- **OpenAI**: Intelligent data extraction and synthesis
-- **Next.js 15**: Modern React framework with App Router
+## Quick Start
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmendableai%2Ffire-enrich-standalone&env=FIRECRAWL_API_KEY,OPENAI_API_KEY&envDescription=API%20keys%20required%20for%20Fire%20Enrich&envLink=https%3A%2F%2Fgithub.com%2Fmendableai%2Ffire-enrich-standalone%23required-api-keys)
+### Prerequisites
 
-## Setup
+- Node.js 18+
+- PostgreSQL 15+
+- Redis (optional, but recommended)
 
-### Required API Keys
+### Installation
 
-| Service | Purpose | Get Key |
-|---------|---------|---------|
-| Firecrawl | Web scraping and content aggregation | [firecrawl.dev/app/api-keys](https://www.firecrawl.dev/app/api-keys) |
-| OpenAI | Intelligent data extraction | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
+1. Clone and setup:
+```bash
+git clone <repo-url>
+cd marketing-ai
+npm install
+```
 
-### Quick Start
+2. Environment setup:
+```bash
+cp .env.example .env
+# Edit .env with your API keys and database URL
+```
 
-1. Clone this repository
-2. Create a `.env.local` file with your API keys:
-   ```
-   FIRECRAWL_API_KEY=your_firecrawl_key
-   OPENAI_API_KEY=your_openai_key
-   ```
-3. Install dependencies: `npm install` or `yarn install`
-4. Run the development server: `npm run dev` or `yarn dev`
-5. Open [http://localhost:3000](http://localhost:3000)
+3. Database setup:
+```bash
+# Start local databases (optional)
+docker-compose up -d
+
+# Setup Prisma
+npx prisma generate
+npx prisma db push
+```
+
+4. Run development server:
+```bash
+npm run dev
+```
+
+Visit `http://localhost:3000`
+
+## Environment Variables
+
+See `.env.example` for all required variables:
+
+### Required
+- `DATABASE_URL` - PostgreSQL connection string
+- `NEXTAUTH_SECRET` - Random secret for NextAuth
+- `OPENAI_API_KEY` - For AI features
+
+### Optional but Recommended
+- `FIRECRAWL_API_KEY` - For Fire-Enrich web scraping
+- `GOOGLE_CLIENT_ID/SECRET` - For Google OAuth
+- `UPSTASH_REDIS_REST_URL/TOKEN` - For Redis caching
 
 ## Example Enrichment
 

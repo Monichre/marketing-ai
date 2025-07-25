@@ -1,0 +1,364 @@
+# UI Design System and Component Guidelines
+
+## Layout System
+
+### Three-Column Layout Architecture
+
+The application uses a consistent three-column layout system with specific dimensions and behavior:
+
+```
+┌─────────────┬─────────────────┬─────────────┐
+│ Left Sidebar│  Center Content │ Right Panel │
+│   (256px)   │    (flex: 1)    │   (516px)   │
+└─────────────┴─────────────────┴─────────────┘
+```
+
+#### Layout Specifications
+
+- **Left Sidebar**: 256px fixed width, navigation and search
+- **Center Content**: Flexible width (min-width: 400px), main content area
+- **Right Panel**: 516px fixed width, secondary content and tools
+- **Column Separators**: 1px solid borders (#38383A)
+- **Responsive**: Sidebars become overlays on mobile/tablet
+
+#### Layout Implementation
+
+```typescript
+// ✅ Correct three-column layout structure
+export const ThreeColumnLayout = ({ children }: { children: React.ReactNode }) => {
+  return (
+    <div className="flex h-screen w-screen">
+      <LeftSidebar />
+      <main className="flex-1 min-w-[400px] flex flex-col">
+        {children}
+      </main>
+      <RightPanel />
+    </div>
+  );
+};
+```
+
+## Color System
+
+### Color Tokens
+
+Use CSS custom properties for consistent theming:
+
+```css
+:root {
+  /* Background Colors */
+  --bg-app: #161618;
+  --bg-sidebar: #161618;
+  --bg-content: #1C1C1E;
+  --bg-panel: #2C2C2E;
+  --bg-hover: #2A2A2C;
+  --bg-selected: #2A2A2C;
+  
+  /* Text Colors */
+  --text-primary: #FFFFFF;
+  --text-secondary: #8E8E93;
+  --text-tertiary: #636366;
+  --text-placeholder: #636366;
+  
+  /* Border Colors */
+  --border-default: #38383A;
+  --border-subtle: #2C2C2E;
+  
+  /* Accent Colors */
+  --accent-primary: #007AFF;
+  --icon-default: #8E8E93;
+  --icon-active: #FFFFFF;
+}
+```
+
+### Dark UI Theme
+
+- **Maintain Dark Theme**: Always preserve the dark UI aesthetic
+- **High Contrast**: Ensure sufficient contrast ratios (AA/AAA compliance)
+- **Consistent Palette**: Use defined color tokens, avoid arbitrary colors
+
+## Typography System
+
+### Font Scale and Hierarchy
+
+```css
+/* Typography Scale */
+.text-display {
+  font-family: system-ui;
+  font-weight: 600;
+  font-size: 36px;
+  line-height: 44px;
+  letter-spacing: -0.02em;
+}
+
+.text-headline {
+  font-family: system-ui;
+  font-weight: 500;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.text-body {
+  font-family: system-ui;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.text-small {
+  font-family: system-ui;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.text-caption {
+  font-family: system-ui;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.06em;
+}
+```
+
+### Font Weight Guidelines
+
+- **font-light (300)**: Subtle secondary text
+- **font-normal (400)**: Body text and readable content
+- **font-medium (500)**: Emphasized text and labels
+- **font-semibold (600)**: Section headings
+- **font-bold (700)**: Important headings
+- **font-extrabold (800)**: Display text and hero content
+
+## Component Patterns
+
+### Sidebar Components
+
+```typescript
+// ✅ Sidebar structure
+interface SidebarProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export const LeftSidebar = ({ children, className }: SidebarProps) => {
+  return (
+    <aside className={cn(
+      "w-64 h-full bg-[var(--bg-sidebar)] border-r border-[var(--border-default)]",
+      "flex flex-col",
+      className
+    )}>
+      <div className="h-[52px] px-4 flex items-center border-b border-[var(--border-subtle)]">
+        {/* Header content */}
+      </div>
+      <div className="flex-1 overflow-y-auto">
+        {children}
+      </div>
+    </aside>
+  );
+};
+```
+
+### Navigation Components
+
+```typescript
+// ✅ Navigation item pattern
+interface NavItemProps {
+  icon: React.ReactNode;
+  label: string;
+  isActive?: boolean;
+  onClick?: () => void;
+}
+
+export const NavItem = ({ icon, label, isActive, onClick }: NavItemProps) => {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "h-8 px-4 mx-2 flex items-center gap-2 rounded-md transition-colors",
+        "hover:bg-[var(--bg-hover)]",
+        isActive && "bg-[var(--bg-selected)]"
+      )}
+    >
+      <span className="w-4 h-4 text-[var(--icon-default)]">{icon}</span>
+      <span className="text-sm text-[var(--text-primary)]">{label}</span>
+    </button>
+  );
+};
+```
+
+### Search Components
+
+```typescript
+// ✅ Search input pattern
+export const SearchInput = ({ placeholder = "Search..." }: { placeholder?: string }) => {
+  return (
+    <div className="relative mx-4 my-2">
+      <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[var(--icon-default)]" />
+      <input
+        type="text"
+        placeholder={placeholder}
+        className={cn(
+          "w-full h-9 pl-10 pr-4 rounded-lg",
+          "bg-white/5 border border-[var(--border-subtle)]",
+          "text-sm text-[var(--text-primary)] placeholder:text-[var(--text-placeholder)]",
+          "focus:outline-none focus:ring-2 focus:ring-[var(--accent-primary)]"
+        )}
+      />
+    </div>
+  );
+};
+```
+
+## Spacing System
+
+### Consistent Spacing Scale
+
+Use a 4px base unit for consistent spacing:
+
+```css
+/* Spacing Scale */
+.space-xs { margin: 4px; }
+.space-sm { margin: 8px; }
+.space-md { margin: 16px; }
+.space-lg { margin: 24px; }
+.space-xl { margin: 32px; }
+.space-2xl { margin: 40px; }
+.space-3xl { margin: 60px; }
+```
+
+### Component Spacing
+
+- **Sidebar Header**: 52px height, 16px horizontal padding
+- **Nav Items**: 32px height, 6px vertical padding, 16px horizontal padding
+- **Search Input**: 36px height, 8px margin
+- **Panel Content**: 16px padding for dense content, 24px for comfortable spacing
+
+## Responsive Design
+
+### Breakpoint Strategy
+
+```css
+/* Responsive Breakpoints */
+@media (max-width: 768px) {
+  /* Mobile: Stack layout, hide sidebars */
+  .three-column-layout {
+    flex-direction: column;
+  }
+  
+  .sidebar {
+    position: fixed;
+    z-index: 50;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  
+  .sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1200px) {
+  /* Tablet: Reduced sidebar widths */
+  .left-sidebar {
+    width: 200px;
+  }
+  
+  .right-panel {
+    width: 400px;
+  }
+}
+```
+
+### Mobile Adaptations
+
+- **Sidebar Overlay**: Transform sidebars into overlay panels on mobile
+- **Touch Interactions**: Ensure touch targets are at least 44px
+- **Swipe Gestures**: Implement swipe to open/close sidebars
+- **Responsive Typography**: Adjust font sizes for mobile readability
+
+## Animation and Interactions
+
+### Transition Guidelines
+
+```css
+/* Consistent Transitions */
+.transition-default {
+  transition: all 150ms ease-out;
+}
+
+.transition-colors {
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.transition-transform {
+  transition: transform 200ms ease-out;
+}
+```
+
+### Hover States
+
+- **Subtle Feedback**: Use background color changes for hover states
+- **Icon Activation**: Change icon color on hover/active states
+- **Smooth Transitions**: Apply 150ms ease-out transitions
+
+## Accessibility Requirements
+
+### ARIA and Semantic HTML
+
+```typescript
+// ✅ Accessible navigation
+<nav role="navigation" aria-label="Main navigation">
+  <ul>
+    <li>
+      <button
+        role="menuitem"
+        aria-current={isActive ? "page" : undefined}
+        onClick={handleClick}
+      >
+        {label}
+      </button>
+    </li>
+  </ul>
+</nav>
+```
+
+### Focus Management
+
+- **Focus Indicators**: 2px outline with 2px offset
+- **Keyboard Navigation**: Tab through interactive elements
+- **Skip Links**: Provide skip navigation for screen readers
+- **Screen Reader Support**: Use appropriate ARIA labels and roles
+
+## Component Library Integration
+
+### shadcn/ui Components
+
+- **Consistent Styling**: Override shadcn/ui components to match design system
+- **Color Integration**: Use CSS custom properties in component variants
+- **Size Variants**: Maintain consistent sizing across components
+
+```typescript
+// ✅ Component variant integration
+const buttonVariants = cva(
+  "inline-flex items-center justify-center rounded-md font-medium transition-colors",
+  {
+    variants: {
+      variant: {
+        default: "bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-primary)]/90",
+        secondary: "bg-[var(--bg-hover)] text-[var(--text-primary)] hover:bg-[var(--bg-selected)]",
+      },
+      size: {
+        sm: "h-8 px-3 text-xs",
+        md: "h-10 px-4 text-sm",
+        lg: "h-12 px-6 text-base",
+      },
+    },
+  }
+);
+```
+
+description:
+globs:
+alwaysApply: false
+---

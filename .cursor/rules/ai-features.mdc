@@ -1,0 +1,551 @@
+# AI Features and Agent Architecture Guidelines
+
+## Core AI Features
+
+### Feature Overview
+
+- **Agent Sandbox**: Interactive AI agent processing and experimentation
+- **Fire Enrich**: CSV data enrichment using specialized AI agents
+- **Document Processing**: PDF analysis and content extraction
+- **Firestarter**: Instant chatbot creation and deployment
+- **SEO Audit**: AI-powered website analysis and optimization
+- **Web Scrapers**: Intelligent data extraction from web sources
+
+## Agent Architecture
+
+### Agent Base Structure
+
+All AI agents should follow a consistent base structure:
+
+```typescript
+// ✅ Agent base interface
+interface AgentBase {
+  id: string;
+  name: string;
+  description: string;
+  version: string;
+  capabilities: string[];
+  process(input: AgentInput): Promise<AgentOutput>;
+}
+
+// ✅ Agent input/output types
+interface AgentInput {
+  data: unknown;
+  context?: Record<string, unknown>;
+  options?: AgentOptions;
+}
+
+interface AgentOutput {
+  success: boolean;
+  data?: unknown;
+  error?: string;
+  metadata?: Record<string, unknown>;
+}
+```
+
+### Specialized Agents
+
+#### Fire Enrich Agents
+
+Located in `src/lib/fireEnrich/agent-architecture/agents/`:
+
+```typescript
+// ✅ Company Profile Agent example
+export class CompanyProfileAgent extends AgentBase {
+  async process(input: CompanyEnrichmentInput): Promise<CompanyProfile> {
+    // 1. Validate input data
+    // 2. Use web scraping tools
+    // 3. Apply AI analysis
+    // 4. Return structured data
+  }
+}
+
+// ✅ Specialized agent types
+interface CompanyEnrichmentInput {
+  companyName: string;
+  domain?: string;
+  industry?: string;
+  location?: string;
+}
+
+interface CompanyProfile {
+  name: string;
+  description: string;
+  industry: string;
+  size: string;
+  location: string;
+  website: string;
+  socialProfiles: SocialProfile[];
+  keyPeople: Person[];
+  fundingInfo?: FundingInfo;
+}
+```
+
+### Agent Orchestration
+
+```typescript
+// ✅ Agent orchestrator pattern
+export class AgentOrchestrator {
+  private agents: Map<string, AgentBase> = new Map();
+  
+  registerAgent(agent: AgentBase): void {
+    this.agents.set(agent.id, agent);
+  }
+  
+  async processWithAgent(
+    agentId: string, 
+    input: AgentInput
+  ): Promise<AgentOutput> {
+    const agent = this.agents.get(agentId);
+    if (!agent) {
+      throw new Error(`Agent ${agentId} not found`);
+    }
+    
+    return await agent.process(input);
+  }
+  
+  async processWithMultipleAgents(
+    pipeline: AgentPipeline
+  ): Promise<AgentOutput[]> {
+    const results: AgentOutput[] = [];
+    
+    for (const step of pipeline.steps) {
+      const result = await this.processWithAgent(step.agentId, step.input);
+      results.push(result);
+      
+      // Pass output to next step if configured
+      if (step.passToNext && pipeline.steps.indexOf(step) < pipeline.steps.length - 1) {
+        const nextStep = pipeline.steps[pipeline.steps.indexOf(step) + 1];
+        nextStep.input = { ...nextStep.input, data: result.data };
+      }
+    }
+    
+    return results;
+  }
+}
+```
+
+## API Integration Patterns
+
+### External API Services
+
+#### OpenAI Integration
+
+```typescript
+// ✅ OpenAI service pattern
+export class OpenAIService {
+  private client: OpenAI;
+  
+  constructor(apiKey: string) {
+    this.client = new OpenAI({ apiKey });
+  }
+  
+  async generateCompletion(
+    prompt: string,
+    options: CompletionOptions = {}
+  ): Promise<CompletionResult> {
+    try {
+      const response = await this.client.chat.completions.create({
+        model: options.model || 'gpt-4',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: options.temperature || 0.7,
+        max_tokens: options.maxTokens || 1000,
+      });
+      
+      return {
+        success: true,
+        data: response.choices[0]?.message?.content || '',
+        usage: response.usage,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+    }
+  }
+}
+```
+
+#### Firecrawl Integration
+
+```typescript
+// ✅ Firecrawl service pattern
+export class FirecrawlService {
+  private client: FirecrawlApp;
+  
+  constructor(apiKey: string) {
+    this.client = new FirecrawlApp({ apiKey });
+  }
+  
+  async scrapeUrl(
+    url: string,
+    options: ScrapeOptions = {}
+  ): Promise<ScrapeResult> {
+    try {
+      const response = await this.client.scrapeUrl(url, {
+        formats: ['markdown', 'html'],
+        includeTags: options.includeTags || [],
+        excludeTags: options.excludeTags || ['script', 'style'],
+        onlyMainContent: options.onlyMainContent || true,
+      });
+      
+      return {
+        success: true,
+        data: response.data,
+        metadata: response.metadata,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'Scraping failed',
+      };
+    }
+  }
+}
+```
+
+### API Key Management
+
+#### Environment Variables
+
+```typescript
+// ✅ API key configuration
+export const apiConfig = {
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY,
+    required: true,
+  },
+  firecrawl: {
+    apiKey: process.env.FIRECRAWL_API_KEY,
+    required: true,
+  },
+  anthropic: {
+    apiKey: process.env.ANTHROPIC_API_KEY,
+    required: false,
+  },
+};
+
+// ✅ API key validation
+export function validateApiKeys(): { valid: boolean; missing: string[] } {
+  const missing: string[] = [];
+  
+  Object.entries(apiConfig).forEach(([service, config]) => {
+    if (config.required && !config.apiKey) {
+      missing.push(service.toUpperCase());
+    }
+  });
+  
+  return {
+    valid: missing.length === 0,
+    missing,
+  };
+}
+```
+
+#### API Key Setup Component
+
+```typescript
+// ✅ API key setup component
+export const ApiKeySetup = () => {
+  const [keys, setKeys] = useState({
+    openai: '',
+    firecrawl: '',
+  });
+  
+  const handleSaveKeys = () => {
+    // Store in localStorage for development
+    // In production, use secure storage
+    localStorage.setItem('api-keys', JSON.stringify(keys));
+  };
+  
+  return (
+    <div className="max-w-md mx-auto p-6 bg-[var(--bg-panel)] rounded-lg">
+      <h2 className="text-xl font-semibold mb-4">API Key Setup</h2>
+      
+      <div className="space-y-4">
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            OpenAI API Key
+          </label>
+          <input
+            type="password"
+            value={keys.openai}
+            onChange={(e) => setKeys(prev => ({ ...prev, openai: e.target.value }))}
+            placeholder="sk-..."
+            className="w-full px-3 py-2 border rounded-md"
+          />
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
+            Get your key from{' '}
+            <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">
+              platform.openai.com
+            </a>
+          </p>
+        </div>
+        
+        <div>
+          <label className="block text-sm font-medium mb-2">
+            Firecrawl API Key
+          </label>
+          <input
+            type="password"
+            value={keys.firecrawl}
+            onChange={(e) => setKeys(prev => ({ ...prev, firecrawl: e.target.value }))}
+            placeholder="fc-..."
+            className="w-full px-3 py-2 border rounded-md"
+          />
+          <p className="text-xs text-[var(--text-secondary)] mt-1">
+            Get your key from{' '}
+            <a href="https://firecrawl.dev" target="_blank" rel="noopener noreferrer">
+              firecrawl.dev
+            </a>
+          </p>
+        </div>
+        
+        <button
+          onClick={handleSaveKeys}
+          className="w-full bg-[var(--accent-primary)] text-white py-2 px-4 rounded-md hover:opacity-90"
+        >
+          Save API Keys
+        </button>
+      </div>
+    </div>
+  );
+};
+```
+
+## Data Processing Patterns
+
+### CSV Processing
+
+```typescript
+// ✅ CSV processing utility
+export class CsvProcessor {
+  async parseFile(file: File): Promise<CsvData> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      
+      reader.onload = (e) => {
+        try {
+          const csv = e.target?.result as string;
+          const lines = csv.split('\n');
+          const headers = lines[0].split(',').map(h => h.trim());
+          
+          const data = lines.slice(1).map(line => {
+            const values = line.split(',').map(v => v.trim());
+            const row: Record<string, string> = {};
+            
+            headers.forEach((header, index) => {
+              row[header] = values[index] || '';
+            });
+            
+            return row;
+          });
+          
+          resolve({ headers, data });
+        } catch (error) {
+          reject(error);
+        }
+      };
+      
+      reader.onerror = () => reject(new Error('Failed to read file'));
+      reader.readAsText(file);
+    });
+  }
+}
+```
+
+### Data Enrichment Pipeline
+
+```typescript
+// ✅ Data enrichment pipeline
+export class DataEnrichmentPipeline {
+  private agents: AgentBase[] = [];
+  
+  addAgent(agent: AgentBase): void {
+    this.agents.push(agent);
+  }
+  
+  async enrichData(
+    data: Record<string, unknown>[],
+    options: EnrichmentOptions = {}
+  ): Promise<EnrichmentResult> {
+    const enrichedData: Record<string, unknown>[] = [];
+    const errors: string[] = [];
+    
+    for (const row of data) {
+      try {
+        let enrichedRow = { ...row };
+        
+        // Apply each agent in sequence
+        for (const agent of this.agents) {
+          const result = await agent.process({
+            data: enrichedRow,
+            options,
+          });
+          
+          if (result.success && result.data) {
+            enrichedRow = { ...enrichedRow, ...result.data };
+          } else if (result.error) {
+            errors.push(`Agent ${agent.name}: ${result.error}`);
+          }
+        }
+        
+        enrichedData.push(enrichedRow);
+      } catch (error) {
+        errors.push(`Row processing error: ${error}`);
+      }
+    }
+    
+    return {
+      success: errors.length === 0,
+      data: enrichedData,
+      errors,
+      metadata: {
+        originalCount: data.length,
+        enrichedCount: enrichedData.length,
+        errorCount: errors.length,
+      },
+    };
+  }
+}
+```
+
+## Error Handling and Resilience
+
+### Rate Limiting
+
+```typescript
+// ✅ Rate limiting utility
+export class RateLimiter {
+  private requests: number[] = [];
+  
+  constructor(
+    private maxRequests: number,
+    private windowMs: number
+  ) {}
+  
+  async checkLimit(): Promise<boolean> {
+    const now = Date.now();
+    
+    // Remove old requests outside the window
+    this.requests = this.requests.filter(
+      timestamp => now - timestamp < this.windowMs
+    );
+    
+    if (this.requests.length >= this.maxRequests) {
+      return false;
+    }
+    
+    this.requests.push(now);
+    return true;
+  }
+  
+  async waitForAvailability(): Promise<void> {
+    while (!(await this.checkLimit())) {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+    }
+  }
+}
+```
+
+### Retry Logic
+
+```typescript
+// ✅ Retry utility
+export async function withRetry<T>(
+  operation: () => Promise<T>,
+  options: RetryOptions = {}
+): Promise<T> {
+  const maxRetries = options.maxRetries || 3;
+  const delay = options.delay || 1000;
+  const backoff = options.backoff || 2;
+  
+  let lastError: Error;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      lastError = error instanceof Error ? error : new Error('Unknown error');
+      
+      if (attempt === maxRetries) {
+        throw lastError;
+      }
+      
+      // Wait before retry with exponential backoff
+      await new Promise(resolve => 
+        setTimeout(resolve, delay * Math.pow(backoff, attempt))
+      );
+    }
+  }
+  
+  throw lastError!;
+}
+```
+
+## Performance Optimization
+
+### Caching Strategies
+
+```typescript
+// ✅ Simple cache implementation
+export class SimpleCache<T> {
+  private cache = new Map<string, { data: T; timestamp: number }>();
+  
+  constructor(private ttlMs: number = 300000) {} // 5 minutes default
+  
+  set(key: string, data: T): void {
+    this.cache.set(key, {
+      data,
+      timestamp: Date.now(),
+    });
+  }
+  
+  get(key: string): T | null {
+    const entry = this.cache.get(key);
+    
+    if (!entry) return null;
+    
+    if (Date.now() - entry.timestamp > this.ttlMs) {
+      this.cache.delete(key);
+      return null;
+    }
+    
+    return entry.data;
+  }
+  
+  clear(): void {
+    this.cache.clear();
+  }
+}
+```
+
+### Batch Processing
+
+```typescript
+// ✅ Batch processing utility
+export class BatchProcessor<T, R> {
+  constructor(
+    private batchSize: number,
+    private processor: (batch: T[]) => Promise<R[]>
+  ) {}
+  
+  async process(items: T[]): Promise<R[]> {
+    const results: R[] = [];
+    
+    for (let i = 0; i < items.length; i += this.batchSize) {
+      const batch = items.slice(i, i + this.batchSize);
+      const batchResults = await this.processor(batch);
+      results.push(...batchResults);
+    }
+    
+    return results;
+  }
+}
+```
+
+description:
+globs:
+alwaysApply: false
+---

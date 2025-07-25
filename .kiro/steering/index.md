@@ -1,0 +1,1 @@
+Read #[[../../README.md]], #[[../docs/PRD.md]], #[[../../docs/WORKLOG.md]], #[[/Users/liamellis/Desktop/marketing-ai/src/app/api/CONSOLIDATION_SUMMARY.md]]
