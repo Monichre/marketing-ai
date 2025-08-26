@@ -1,6 +1,6 @@
 import { AIResponse, AnalysisProgressData, Company, PartialResultData, ProgressData, PromptGeneratedData, ScoringProgressData, SSEEvent } from '../ai/types';
 import { generatePromptsForCompany, analyzePromptWithProvider, calculateBrandScores, analyzeCompetitors, identifyCompetitors, analyzeCompetitorsByProvider } from './ai-utils';
-import { analyzePromptWithProvider as analyzePromptWithProviderEnhanced } from './ai-utils-enhanced';
+// Enhanced functionality is now integrated into ai-utils.ts
 import { getConfiguredProviders } from '../ai/provider-config';
 
 export interface AnalysisConfig {
@@ -192,8 +192,8 @@ export async function performAnalysis({
           // Debug log for each provider attempt
           console.log(`Attempting analysis with provider: ${provider.name} for prompt: "${prompt.prompt.substring(0, 50)}..."`);
           
-          // Choose the appropriate analysis function based on useWebSearch
-          const analyzeFunction = useWebSearch ? analyzePromptWithProviderEnhanced : analyzePromptWithProvider;
+          // Use the consolidated analysis function
+          const analyzeFunction = analyzePromptWithProvider;
           
           const response = await analyzeFunction(
             prompt.prompt, 

@@ -1,5 +1,5 @@
 import { AgentOrchestrator } from '../agent-architecture'
-import type { CSVRow, EnrichmentField, RowEnrichmentResult, EnrichmentResult } from '../types'
+import type { CSVRow, EnrichmentField, RowEnrichmentResult, EnrichmentResult } from '@/lib/ai/types'
 import { shouldSkipEmail, loadSkipList, getSkipReason } from '../../utils/skip-list'
 
 export class AgentEnrichmentStrategy {

@@ -3,7 +3,7 @@
  */
 
 import React from 'react'
-import {BrandDetectionResult} from '../ai/services/marketing/branding/brand-detection-utils'
+import {BrandDetectionResult} from '../ai/marketing/branding/brand-detection-utils'
 
 export interface HighlightedSegment {
   text: string

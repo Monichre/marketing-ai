@@ -1,5 +1,5 @@
-import { EmailContext, RowEnrichmentResult } from './core/types'
-import { EnrichmentResult, SearchResult, EnrichmentField } from '../types'
+import { EmailContext, RowEnrichmentResult } from '@/lib/ai/types/enrichment'
+import { EnrichmentResult, SearchResult, EnrichmentField } from '@/lib/ai/types'
 import { parseEmail } from '../strategies/email-parser'
 import { FirecrawlService } from '../services/firecrawl'
 import { OpenAIService } from '../services/openai'

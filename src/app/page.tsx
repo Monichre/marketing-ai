@@ -2,12 +2,14 @@
 
 import {useState, useEffect} from 'react'
 import {Button} from '@/components/ui/button'
-import {ExternalLink, Loader2, Database, Search, Bot} from 'lucide-react'
+import {ExternalLink, Loader2, Database, Search, Bot, MapPin, TrendingUp, PanelRight, PanelRightClose} from 'lucide-react'
 import {CSVUploader} from '@/features/fire-enrich/csv-uploader'
 import {UnifiedEnrichmentView} from '@/features/fire-enrich/unified-enrichment-view'
 import {EnrichmentTable} from '@/features/fire-enrich/enrichment-table'
 import OpenResearcher from '@/features/research/open-researcher'
 import Firestarter from '@/features/firestarter/firestarter'
+import {FiregeoMain} from '@/features/firegeo/firegeo-main'
+import {BrandMonitor} from '@/features/brand-monitor/brand-monitor'
 import {CSVRow, EnrichmentField} from '@/lib/ai/types'
 import {
   Dialog,
@@ -33,7 +35,7 @@ import '@/styles/enrichment-dashboard.css'
 export default function HomePage() {
   // Mode management
   const [currentMode, setCurrentMode] = useState<
-    'fire-enrich' | 'open-researcher' | 'firestarter'
+    'fire-enrich' | 'open-researcher' | 'firestarter' | 'firegeo' | 'brand-monitor'
   >('fire-enrich')
 
   // Step management
@@ -44,11 +46,15 @@ export default function HomePage() {
   } | null>(null)
   const [emailColumn, setEmailColumn] = useState<string>('')
   const [selectedFields, setSelectedFields] = useState<EnrichmentField[]>([])
-console.log({csvData})
+  console.log({csvData})
   // API Key management
   const [showApiKeyModal, setShowApiKeyModal] = useState(false)
-  const [firecrawlApiKey, setFirecrawlApiKey] = useState<string>('')
-  const [openaiApiKey, setOpenaiApiKey] = useState<string>('')
+  const [firecrawlApiKey, setFirecrawlApiKey] = useState<string>(
+    process.env.FIRECRAWL_API_KEY || ''
+  )
+  const [openaiApiKey, setOpenaiApiKey] = useState<string>(
+    process.env.OPENAI_API_KEY || ''
+  )
   const [isValidatingApiKey, setIsValidatingApiKey] = useState(false)
   const [missingKeys, setMissingKeys] = useState<{
     firecrawl: boolean
@@ -218,6 +224,19 @@ console.log({csvData})
           {/* Enhanced Header Bar */}
           <div className='dashboard-header flex items-center justify-between rounded-lg px-6 py-3'>
             <div className='flex items-center gap-4'>
+              {/* Right Sidebar Toggle */}
+              <button
+                onClick={() => setShowRightSidebar(!showRightSidebar)}
+                className='flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                title={showRightSidebar ? 'Hide right sidebar' : 'Show right sidebar'}
+              >
+                {showRightSidebar ? (
+                  <PanelRightClose className='h-4 w-4' />
+                ) : (
+                  <PanelRight className='h-4 w-4' />
+                )}
+              </button>
+
               {/* Mode Toggle */}
               <div className='flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-lg p-1'>
                 <button
@@ -253,6 +272,28 @@ console.log({csvData})
                   <Bot className='h-4 w-4' />
                   Firestarter
                 </button>
+                <button
+                  onClick={() => setCurrentMode('firegeo')}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    currentMode === 'firegeo'
+                      ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  <MapPin className='h-4 w-4' />
+                  Firegeo
+                </button>
+                <button
+                  onClick={() => setCurrentMode('brand-monitor')}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                    currentMode === 'brand-monitor'
+                      ? 'bg-white dark:bg-zinc-700 text-zinc-900 dark:text-zinc-100 shadow-sm'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`}
+                >
+                  <TrendingUp className='h-4 w-4' />
+                  Brand Monitor
+                </button>
               </div>
 
               {currentMode === 'fire-enrich' && step !== 'upload' && (
@@ -272,22 +313,30 @@ console.log({csvData})
                     ? 'Open Researcher'
                     : currentMode === 'firestarter'
                       ? 'Firestarter'
-                      : step === 'upload'
-                        ? 'CSV Data Enrichment'
-                        : step === 'setup'
-                          ? 'Configure Enrichment'
-                          : 'Enrichment Results'}
+                      : currentMode === 'firegeo'
+                        ? 'Firegeo'
+                        : currentMode === 'brand-monitor'
+                          ? 'Brand Monitor'
+                          : step === 'upload'
+                            ? 'CSV Data Enrichment'
+                            : step === 'setup'
+                              ? 'Configure Enrichment'
+                              : 'Enrichment Results'}
                 </h1>
                 <p className='text-sm text-zinc-600 dark:text-zinc-400'>
                   {currentMode === 'open-researcher'
                     ? 'AI-powered research with web search and deep analysis'
                     : currentMode === 'firestarter'
                       ? 'Create instant AI chatbots from any website URL'
-                      : step === 'upload'
-                        ? 'Upload your CSV file to begin AI-powered data enrichment'
-                        : step === 'setup'
-                          ? 'Select fields and configure your enrichment preferences'
-                          : `Processing ${csvData?.rows.length || 0} rows with ${selectedFields.length} fields`}
+                      : currentMode === 'firegeo'
+                        ? 'Geographic AI analysis and location-based insights'
+                        : currentMode === 'brand-monitor'
+                          ? 'Track how AI models rank your brand against competitors'
+                          : step === 'upload'
+                            ? 'Upload your CSV file to begin AI-powered data enrichment'
+                            : step === 'setup'
+                              ? 'Select fields and configure your enrichment preferences'
+                              : `Processing ${csvData?.rows.length || 0} rows with ${selectedFields.length} fields`}
                 </p>
               </div>
             </div>
@@ -349,6 +398,14 @@ console.log({csvData})
               <OpenResearcher />
             ) : currentMode === 'firestarter' ? (
               <Firestarter />
+            ) : currentMode === 'firegeo' ? (
+              <FiregeoMain mode="brand-monitor" />
+            ) : currentMode === 'brand-monitor' ? (
+              <div className='h-full overflow-auto custom-scrollbar'>
+                <div className='max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-6'>
+                  <BrandMonitor />
+                </div>
+              </div>
             ) : (
               <>
                 {step === 'upload' && (

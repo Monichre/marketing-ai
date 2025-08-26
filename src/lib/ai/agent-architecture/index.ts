@@ -1,7 +1,7 @@
 import { AgentOrchestrator } from './orchestrator';
 
 export { AgentOrchestrator } from './orchestrator';
-export * from './core/types';
+// Types moved to @/lib/ai/types/enrichment
 
 // Factory function for easy initialization
 export function createAgentOrchestrator(

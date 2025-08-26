@@ -3,14 +3,7 @@ import { performResearchWithStreaming } from '@/lib/ai/agent-architecture/agents
 import { createStreamingHandler } from '../../shared/middleware'
 import { ResearchQuerySchema } from '../../shared/validation'
 import { ExternalServiceError } from '../../shared/responses'
-
-// Enhanced type definition for research events
-interface ResearchEvent {
-  type: 'progress' | 'search' | 'scrape' | 'analysis' | 'complete' | 'error'
-  stage: string
-  data: Record<string, unknown>
-  timestamp: string
-}
+import { ResearchEvent } from '@/lib/ai/types/research'
 
 export const runtime = 'nodejs'
 export const maxDuration = 300

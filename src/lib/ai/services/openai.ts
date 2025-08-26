@@ -1,7 +1,7 @@
 import OpenAI from 'openai'
 import { z } from 'zod'
 import { zodResponseFormat } from 'openai/helpers/zod'
-import type { EnrichmentField, EnrichmentResult } from '../types'
+import type { EnrichmentField, EnrichmentResult } from '@/lib/ai/types'
 
 export class OpenAIService {
   private client: OpenAI

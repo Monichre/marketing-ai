@@ -11,7 +11,9 @@
         "@ai-sdk/fireworks": "^0.2.14",
         "@ai-sdk/google": "^1.2.19",
         "@ai-sdk/groq": "^1.2.9",
-        "@ai-sdk/openai": "^1.3.22",
+        "@ai-sdk/openai": "^1.3.23",
+        "@ai-sdk/perplexity": "^1.1.9",
+        "@ai-sdk/react": "^1.2.12",
         "@ai-sdk/xai": "^1.2.16",
         "@anthropic-ai/sdk": "^0.54.0",
         "@assistant-ui/react": "^0.10.25",
@@ -66,7 +68,7 @@
         "@upstash/qstash": "^2.8.1",
         "@upstash/ratelimit": "^2.0.5",
         "@upstash/redis": "^1.35.0",
-        "ai": "^4.3.16",
+        "ai": "^4.3.19",
         "cheerio": "^1.1.0",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
@@ -174,6 +176,8 @@
     "@ai-sdk/openai": ["@ai-sdk/openai@1.3.23", "", { "dependencies": { "@ai-sdk/provider": "1.1.3", "@ai-sdk/provider-utils": "2.2.8" }, "peerDependencies": { "zod": "^3.0.0" } }, "sha512-86U7rFp8yacUAOE/Jz8WbGcwMCqWvjK33wk5DXkfnAOEn3mx2r7tNSJdjukQFZbAK97VMXGPPHxF+aEARDXRXQ=="],
 
     "@ai-sdk/openai-compatible": ["@ai-sdk/openai-compatible@0.2.16", "", { "dependencies": { "@ai-sdk/provider": "1.1.3", "@ai-sdk/provider-utils": "2.2.8" }, "peerDependencies": { "zod": "^3.0.0" } }, "sha512-LkvfcM8slJedRyJa/MiMiaOzcMjV1zNDwzTHEGz7aAsgsQV0maLfmJRi/nuSwf5jmp0EouC+JXXDUj2l94HgQw=="],
+
+    "@ai-sdk/perplexity": ["@ai-sdk/perplexity@1.1.9", "", { "dependencies": { "@ai-sdk/provider": "1.1.3", "@ai-sdk/provider-utils": "2.2.8" }, "peerDependencies": { "zod": "^3.0.0" } }, "sha512-Ytolh/v2XupXbTvjE18EFBrHLoNMH0Ueji3lfSPhCoRUfkwrgZ2D9jlNxvCNCCRiGJG5kfinSHvzrH5vGDklYA=="],
 
     "@ai-sdk/provider": ["@ai-sdk/provider@1.1.3", "", { "dependencies": { "json-schema": "^0.4.0" } }, "sha512-qZMxYJ0qqX/RfnuIaab+zp8UAeJn/ygXXAffR5I4N0n1IrvA6qBsjc8hXLmBiMV2zoXlifkacF7sEFnYnjBcqg=="],
 

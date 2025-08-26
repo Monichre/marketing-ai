@@ -1,5 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk'
-import { AIResponse } from '../types'
+import { AIResponse } from '@/lib/ai/types'
 
 interface WebSearchResult {
   url: string

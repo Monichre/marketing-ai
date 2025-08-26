@@ -1,4 +1,8 @@
 // Common API types and interfaces
+import { ResearchEvent } from '@/lib/ai/types/research'
+
+// Re-export for backward compatibility
+export { ResearchEvent }
 
 export interface BaseApiResponse {
   success: boolean
@@ -91,12 +95,7 @@ export interface ResearchQuery {
   streaming?: boolean
 }
 
-export interface ResearchEvent {
-  type: 'progress' | 'search' | 'scrape' | 'analysis' | 'complete' | 'error'
-  stage: string
-  data: Record<string, unknown>
-  timestamp: string
-}
+// ResearchEvent moved to @/lib/ai/types/research
 
 export interface ResearchResult {
   content: string

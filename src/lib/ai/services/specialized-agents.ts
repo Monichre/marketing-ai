@@ -1,7 +1,7 @@
 import { Agent, tool } from '@openai/agents';
 import { z } from 'zod';
 import FirecrawlApp from '@mendable/firecrawl-js';
-import type { EnrichmentField } from '../types';
+import type { EnrichmentField } from '@/lib/ai/types';
 
 // Specialized search tool that each agent will use
 const createSpecializedSearchTool = (firecrawl: FirecrawlApp) => tool({

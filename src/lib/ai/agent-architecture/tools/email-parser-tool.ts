@@ -1,6 +1,6 @@
 import { tool } from '@openai/agents';
 import { z } from 'zod';
-import { EmailContext } from '../core/types';
+import { EmailContext } from '@/lib/ai/types/enrichment';
 
 export function createEmailParserTool() {
   return tool({

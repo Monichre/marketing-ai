@@ -84,24 +84,23 @@ export const ThreeColumnLayout = ({
       </main>
 
       {/* Right Sidebar */}
-      {hasRightSidebar && (
-        <aside
-          className={cn(
-            'flex flex-col flex-shrink-0 overflow-hidden',
-            collapsible && 'right-sidebar-responsive',
-            rightSidebarClassName
-          )}
-          style={{
-            width: `${rightSidebarWidth}px`,
-            backgroundColor: '#2C2C2E',
-            minWidth: collapsible ? '0px' : `${rightSidebarWidth}px`,
-          }}
-        >
-          <div className='flex flex-col h-full overflow-y-auto'>
-            {rightSidebar}
-          </div>
-        </aside>
-      )}
+      <aside
+        className={cn(
+          'flex flex-col flex-shrink-0 overflow-hidden transition-all duration-300 ease-in-out',
+          collapsible && 'right-sidebar-responsive',
+          rightSidebarClassName
+        )}
+        style={{
+          width: hasRightSidebar ? `${rightSidebarWidth}px` : '0px',
+          backgroundColor: '#2C2C2E',
+          minWidth: collapsible ? '0px' : `${rightSidebarWidth}px`,
+          transform: hasRightSidebar ? 'translateX(0)' : 'translateX(100%)',
+        }}
+      >
+        <div className='flex flex-col h-full overflow-y-auto'>
+          {rightSidebar}
+        </div>
+      </aside>
     </div>
   )
 }

@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { OpenAIServiceEnhanced } from '../core/openai-service-enhanced'
 import { AIServiceFactory } from '../core/ai-service-factory'
-import type { EnrichmentField, EnrichmentResult } from '../types'
+import type { EnrichmentField, EnrichmentResult } from '@/lib/ai/types'
 
 export class OpenAIServiceWithEnrichment {
   private service: OpenAIServiceEnhanced

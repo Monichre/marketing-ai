@@ -13,5 +13,14 @@ export * from './type-guards'
 export * from './utils'
 export * from './core'
 
+// AI utilities
+export * from './ai-utils'
+
+// Brand detection utilities
+export * from '../brand-detection-utils'
+
+// Text highlighting utilities  
+export * from '../text-highlighting-utils'
+
 // Type utilities
 export type { ClassValue } from 'clsx'

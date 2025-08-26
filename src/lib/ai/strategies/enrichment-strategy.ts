@@ -2,7 +2,7 @@ import { FirecrawlService } from '../services/firecrawl'
 import { OpenAIService } from '../services/openai'
 import { parseEmail, generateSearchQueriesFromEmail } from './email-parser'
 import { findRelevantSnippet } from '../../utils/source-context'
-import type { CSVRow, EnrichmentField, EnrichmentResult, SearchResult } from '../types'
+import type { CSVRow, EnrichmentField, EnrichmentResult, SearchResult } from '@/lib/ai/types'
 
 export interface EnrichmentStrategyOptions {
   firecrawlApiKey: string

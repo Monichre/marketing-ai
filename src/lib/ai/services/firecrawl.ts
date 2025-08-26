@@ -1,5 +1,5 @@
 import FirecrawlApp from '@mendable/firecrawl-js';
-import type { SearchResult } from '../types';
+import type { SearchResult } from '@/lib/ai/types';
 
 export class FirecrawlService {
   private app: FirecrawlApp;

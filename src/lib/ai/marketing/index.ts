@@ -14,10 +14,10 @@ export type * from './types'
 
 
 // Prompt exports
-export * from '../../agent-architecture/prompts/prompt-templates'
+export * from '../agent-architecture/prompts/prompt-templates'
 
 // Utility functions
-export { formatPrompt } from '../../agent-architecture/prompts/prompt-templates'
+export { formatPrompt } from '../agent-architecture/prompts/prompt-templates'
 
 // Re-export existing services
 

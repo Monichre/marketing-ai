@@ -2,8 +2,7 @@ import { generateText, generateObject } from 'ai'
 import { z } from 'zod'
 import { Company, BrandPrompt, AIResponse, CompanyRanking, CompetitorRanking, ProviderSpecificRanking, ProviderComparisonData, ProgressCallback, CompetitorFoundData } from '../ai/types'
 import { getProviderModel, normalizeProviderName, isProviderConfigured, getConfiguredProviders, PROVIDER_CONFIGS } from '../ai/provider-config'
-import { detectBrandMention, detectMultipleBrands, BrandDetectionOptions } from '../ai/services/marketing/branding/brand-detection-utils'
-import { getBrandDetectionOptions } from '../ai/services/marketing/branding/brand-detection-config'
+import { detectBrandMention, detectMultipleBrands, BrandDetectionOptions, getBrandDetectionOptions } from '../ai/branding/brand-detection-utils'
 
 const RankingSchema = z.object( {
   rankings: z.array( z.object( {

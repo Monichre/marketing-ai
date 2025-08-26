@@ -1,13 +1,13 @@
 import { useRef, useEffect } from 'react';
 import { BrandMonitorState, BrandMonitorAction } from '@/features/brand-monitor/brand-monitor-reducer';
-import { SSEParser } from '@/lib/sse-parser';
+import { SSEParser } from '@/lib/utils/sse-parser';
 import { 
   ProgressData, 
   CompetitorFoundData, 
   PromptGeneratedData, 
   AnalysisProgressData, 
   PartialResultData 
-} from '@/lib/utils/types';
+} from '@/lib/ai/types';
 
 interface UseSSEHandlerProps {
   state: BrandMonitorState;
@@ -43,11 +43,14 @@ export function useSSEHandler({ state, dispatch, onCreditsUpdate, onAnalysisComp
       case 'progress':
         const progressData = eventData.data as ProgressData;
         dispatch({
-          type: 'UPDATE_ANALYSIS_PROGRESS',
+          type: 'SET_ANALYSIS_PROGRESS',
           payload: {
             stage: progressData.stage,
             progress: progressData.progress,
-            message: progressData.message
+            message: progressData.message,
+            competitors: state.analysisProgress?.competitors || [],
+            prompts: state.analysisProgress?.prompts || [],
+            partialResults: state.analysisProgress?.partialResults || []
           }
         });
         break;
@@ -55,9 +58,10 @@ export function useSSEHandler({ state, dispatch, onCreditsUpdate, onAnalysisComp
       case 'competitor-found':
         const competitorData = eventData.data as CompetitorFoundData;
         dispatch({
-          type: 'UPDATE_ANALYSIS_PROGRESS',
+          type: 'SET_ANALYSIS_PROGRESS',
           payload: {
-            competitors: [...(state.analysisProgress.competitors || []), competitorData.competitor]
+            ...state.analysisProgress,
+            competitors: [...(state.analysisProgress?.competitors || []), competitorData.competitor]
           }
         });
         break;
@@ -74,8 +78,9 @@ export function useSSEHandler({ state, dispatch, onCreditsUpdate, onAnalysisComp
           // Still update analysis progress prompts to keep them in sync
           if (!analysisPrompts.includes(promptData.prompt)) {
             dispatch({
-              type: 'UPDATE_ANALYSIS_PROGRESS',
+              type: 'SET_ANALYSIS_PROGRESS',
               payload: {
+                ...state.analysisProgress,
                 prompts: [...analysisPrompts, promptData.prompt]
               }
             });
@@ -86,8 +91,9 @@ export function useSSEHandler({ state, dispatch, onCreditsUpdate, onAnalysisComp
         // Only process if this is truly a new prompt being generated
         if (!existingPrompts.includes(promptData.prompt)) {
           dispatch({
-            type: 'UPDATE_ANALYSIS_PROGRESS',
+            type: 'SET_ANALYSIS_PROGRESS',
             payload: {
+              ...state.analysisProgress,
               prompts: [...analysisPrompts, promptData.prompt]
             }
           });
@@ -115,8 +121,9 @@ export function useSSEHandler({ state, dispatch, onCreditsUpdate, onAnalysisComp
         const normalizedStartPrompt = analysisStartData.prompt.trim();
         
         dispatch({
-          type: 'UPDATE_ANALYSIS_PROGRESS',
+          type: 'SET_ANALYSIS_PROGRESS',
           payload: {
+            ...state.analysisProgress,
             currentProvider: analysisStartData.provider,
             currentPrompt: normalizedStartPrompt,
           }
@@ -151,9 +158,10 @@ export function useSSEHandler({ state, dispatch, onCreditsUpdate, onAnalysisComp
         const normalizedPartialPrompt = partialData.prompt.trim();
         
         dispatch({
-          type: 'UPDATE_ANALYSIS_PROGRESS',
+          type: 'SET_ANALYSIS_PROGRESS',
           payload: {
-            partialResults: [...(state.analysisProgress.partialResults || []), partialData],
+            ...state.analysisProgress,
+            partialResults: [...(state.analysisProgress?.partialResults || []), partialData],
           }
         });
         

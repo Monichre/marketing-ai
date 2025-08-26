@@ -6,7 +6,7 @@
   - Add proper TypeScript typing for the event parameter in research route
   - _Requirements: 1.1, 1.2, 3.4_
 
-- [ ] 2. Consolidate and Organize Type Definitions
+- [x] 2. Consolidate and Organize Type Definitions
   - Review existing types in `src/lib/ai/types/index.ts` and `src/lib/utils/types.ts`
   - Consolidate duplicate type definitions and remove redundancy
   - Create proper type exports from centralized locations
@@ -14,7 +14,7 @@
   - Update all imports across codebase to use consolidated types
   - _Requirements: 3.1, 3.2, 3.3_
 
-- [ ] 3. Audit and Optimize Lib Directory Structure
+- [x] 3. Audit and Optimize Lib Directory Structure
   - Review all files in `src/lib/utils/` for redundancy and organization
   - Identify duplicate utilities (ai-utils.ts vs ai-utils-enhanced.ts)
   - Consolidate similar functionality into single, well-organized modules

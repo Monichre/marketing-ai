@@ -30,7 +30,7 @@ export function useBrandAnalyses() {
   return useQuery({
     queryKey: ['brand-analyses', user?.id],
     queryFn: async (): Promise<BrandAnalysis[]> => {
-      const response = await fetch('/api/v1/brand-monitor/analyses')
+      const response = await fetch('/api/ai/brand-monitor/analyses')
       if (!response.ok) throw new Error('Failed to fetch analyses')
       const data = await response.json()
       return data.analyses || []
@@ -46,7 +46,7 @@ export function useBrandAnalysis(analysisId: string | null) {
     queryKey: ['brand-analysis', analysisId],
     queryFn: async (): Promise<BrandAnalysis | null> => {
       if (!analysisId) return null
-      const response = await fetch(`/api/v1/brand-monitor/analyses/${analysisId}`)
+      const response = await fetch(`/api/ai/brand-monitor/analyses/${analysisId}`)
       if (!response.ok) throw new Error('Failed to fetch analysis')
       return response.json()
     },
@@ -60,7 +60,7 @@ export function useSaveBrandAnalysis() {
   
   return useMutation({
     mutationFn: async (data: CreateBrandAnalysisData): Promise<BrandAnalysis> => {
-      const response = await fetch('/api/v1/brand-monitor/analyses', {
+      const response = await fetch('/api/ai/brand-monitor/analyses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
@@ -80,7 +80,7 @@ export function useDeleteBrandAnalysis() {
   
   return useMutation({
     mutationFn: async (analysisId: string): Promise<void> => {
-      const response = await fetch(`/api/v1/brand-monitor/analyses/${analysisId}`, {
+      const response = await fetch(`/api/ai/brand-monitor/analyses/${analysisId}`, {
         method: 'DELETE',
       })
       if (!response.ok) throw new Error('Failed to delete analysis')

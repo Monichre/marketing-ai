@@ -1,4 +1,4 @@
-import { EnrichmentField, EnrichmentResult } from '../core/types';
+import { EnrichmentField, EnrichmentResult } from '@/lib/ai/types/enrichment';
 
 interface TechStackAgentContext {
   companyName?: string;

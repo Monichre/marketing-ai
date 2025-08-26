@@ -83,6 +83,7 @@ export type BrandMonitorAction =
   | { type: 'SET_AVAILABLE_PROVIDERS'; payload: string[] }
   | { type: 'SET_ANALYSIS_PROGRESS'; payload: any }
   | { type: 'SET_PROMPT_COMPLETION_STATUS'; payload: any }
+  | { type: 'UPDATE_PROMPT_STATUS'; payload: { prompt: string; provider: string; status: string } }
   | { type: 'SET_ANALYZING_PROMPTS'; payload: string[] }
   | { type: 'SET_ANALYSIS'; payload: any }
   | { type: 'SET_ANALYSIS_TILES'; payload: any }
@@ -141,6 +142,19 @@ export function brandMonitorReducer(
       return { ...state, analysisProgress: action.payload }
     case 'SET_PROMPT_COMPLETION_STATUS':
       return { ...state, promptCompletionStatus: action.payload }
+    case 'UPDATE_PROMPT_STATUS':
+      const { prompt, provider, status } = action.payload
+      const normalizedPrompt = prompt.trim()
+      return {
+        ...state,
+        promptCompletionStatus: {
+          ...state.promptCompletionStatus,
+          [normalizedPrompt]: {
+            ...state.promptCompletionStatus[normalizedPrompt],
+            [provider]: status
+          }
+        }
+      }
     case 'SET_ANALYZING_PROMPTS':
       return { ...state, analyzingPrompts: action.payload }
     case 'SET_ANALYSIS':

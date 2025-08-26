@@ -1,5 +1,10 @@
 # API Consolidation Summary
 
+> **⚠️ IMPORTANT DECISION UPDATE (2025-07-30):**  
+> **The `/api/v1/` strategy described in this document is NOT being implemented.**  
+> **This consolidation approach has been abandoned in favor of a different architectural direction.**  
+> **This document is kept for historical reference only.**
+
 ## Before: Duplicated & Fragmented Structure
 
 ### Problems Identified
@@ -26,22 +31,26 @@
 
 ## After: Unified & Optimized Structure
 
-### New Consolidated Structure
+### New Consolidated Structure (Updated to /api/ai/ approach)
 ```
-/api/v1/firestarter/
-├── chatbots/
-│   ├── route.ts                    # POST (create) & GET (list)
-│   └── [id]/
-│       ├── route.ts                # GET (get) & DELETE (delete)
-│       └── query/route.ts          # POST (query chatbot)
-├── jobs/
-│   └── [id]/
-│       └── status/route.ts         # GET (job status)
-└── debug/route.ts                  # GET (debug)
+/api/ai/
+├── firestarter/
+│   ├── chatbots/
+│   │   ├── route.ts                # POST (create) & GET (list)
+│   │   └── [id]/
+│   │       ├── route.ts            # GET (get) & DELETE (delete)
+│   │       └── query/route.ts      # POST (query chatbot)
+│   ├── jobs/
+│   │   └── [id]/
+│   │       └── status/route.ts     # GET (job status)
+│   └── debug/route.ts              # GET (debug)
+├── research/route.ts               # AI research endpoint
+└── fire-enrich/route.ts            # CSV enrichment endpoint
 
 /api/shared/
 ├── validation.ts                   # Centralized validation
 ├── responses.ts                    # Standardized responses
+├── error-handling.ts               # Consistent error patterns
 └── services/
     └── firestarter.service.ts      # Business logic abstraction
 ```
@@ -74,7 +83,7 @@
 ## Migration Strategy
 
 ### Phase 1: ✅ Completed
-- Created unified `/api/v1/firestarter/` structure
+- Created unified `/api/ai/firestarter/` structure
 - Implemented service layer with business logic
 - Added comprehensive validation and error handling
 - Removed mock endpoints entirely
@@ -86,50 +95,60 @@
 
 ### Phase 3: Future
 - Monitor usage of deprecated endpoints
-- Update client applications to use new endpoints
+- Update client applications to use new `/api/ai/` endpoints
 - Remove deprecated endpoints after migration period
 
 ## API Changes
 
-### New Endpoints
+### New Endpoints (Updated to /api/ai/ approach)
 ```typescript
 // Create chatbot
-POST /api/v1/firestarter/chatbots
+POST /api/ai/firestarter/chatbots
 Body: { url: string, limit?: number, includePaths?: string[], ... }
 Response: { success: true, data: { jobId: string, chatbot: ChatbotInfo } }
 
 // List chatbots
-GET /api/v1/firestarter/chatbots
+GET /api/ai/firestarter/chatbots
 Response: { success: true, data: { chatbots: ChatbotInfo[] } }
 
 // Get specific chatbot
-GET /api/v1/firestarter/chatbots/{id}
+GET /api/ai/firestarter/chatbots/{id}
 Response: { success: true, data: ChatbotInfo }
 
 // Query chatbot
-POST /api/v1/firestarter/chatbots/{id}/query
+POST /api/ai/firestarter/chatbots/{id}/query
 Body: { query: string, stream?: boolean }
 Response: { success: true, data: QueryResult } | StreamingResponse
 
 // Delete chatbot
-DELETE /api/v1/firestarter/chatbots/{id}
+DELETE /api/ai/firestarter/chatbots/{id}
 Response: { success: true, data: { chatbotId: string } }
 
 // Get job status
-GET /api/v1/firestarter/jobs/{id}/status
+GET /api/ai/firestarter/jobs/{id}/status
 Response: { success: true, data: CrawlJob }
 
 // Debug search
-GET /api/v1/firestarter/debug?namespace=example
+GET /api/ai/firestarter/debug?namespace=example
 Response: { success: true, data: DebugResults }
+
+// AI Research endpoint
+POST /api/ai/research
+Body: { query: string, apiKey?: string }
+Response: StreamingResponse with research events
+
+// Fire Enrich endpoint
+POST /api/ai/fire-enrich
+Body: { rows: CSVRow[], fields: EnrichmentField[] }
+Response: StreamingResponse with enrichment progress
 ```
 
 ### Deprecated Endpoints (Backward Compatible)
 ```typescript
 // These now redirect to new endpoints with compatibility layer
-POST /api/ai/extract/firestarter/create    → /api/v1/firestarter/chatbots
-POST /api/ai/extract/firestarter/query     → /api/v1/firestarter/chatbots/{id}/query  
-GET  /api/ai/extract/firestarter/debug     → /api/v1/firestarter/debug
+POST /api/ai/extract/firestarter/create    → /api/ai/firestarter/chatbots
+POST /api/ai/extract/firestarter/query     → /api/ai/firestarter/chatbots/{id}/query  
+GET  /api/ai/extract/firestarter/debug     → /api/ai/firestarter/debug
 ```
 
 ## Code Quality Improvements
@@ -170,22 +189,25 @@ GET  /api/ai/extract/firestarter/debug     → /api/v1/firestarter/debug
 ## Next Steps
 
 1. **Monitor deprecated endpoints** - Track usage and plan removal
-2. **Update client applications** - Migrate to new v1 endpoints
+2. **Update client applications** - Migrate to new `/api/ai/` endpoints
 3. **Add comprehensive tests** - Test service layer and endpoints
 4. **Documentation** - Update API documentation
-5. **Extend pattern** - Apply same consolidation to other API areas
+5. **Extend pattern** - Apply same consolidation to other API areas using `/api/ai/` structure
 
 ## Files Modified/Created
 
 ### New Files
 - `/api/shared/validation.ts` - Centralized validation
 - `/api/shared/responses.ts` - Standardized responses  
+- `/api/shared/error-handling.ts` - Consistent error patterns
 - `/api/shared/services/firestarter.service.ts` - Business logic
-- `/api/v1/firestarter/chatbots/route.ts` - Main chatbot endpoints
-- `/api/v1/firestarter/chatbots/[id]/route.ts` - Individual chatbot operations
-- `/api/v1/firestarter/chatbots/[id]/query/route.ts` - Query endpoint
-- `/api/v1/firestarter/jobs/[id]/status/route.ts` - Job status
-- `/api/v1/firestarter/debug/route.ts` - Debug endpoint
+- `/api/ai/firestarter/chatbots/route.ts` - Main chatbot endpoints
+- `/api/ai/firestarter/chatbots/[id]/route.ts` - Individual chatbot operations
+- `/api/ai/firestarter/chatbots/[id]/query/route.ts` - Query endpoint
+- `/api/ai/firestarter/jobs/[id]/status/route.ts` - Job status
+- `/api/ai/firestarter/debug/route.ts` - Debug endpoint
+- `/api/ai/research/route.ts` - AI research endpoint
+- `/api/ai/fire-enrich/route.ts` - CSV enrichment endpoint
 
 ### Modified Files
 - `/api/ai/extract/firestarter/create/route.ts` - Backward compatibility

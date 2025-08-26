@@ -1,4 +1,4 @@
-import type { EmailTemplate, BrandAnalysis } from "./marketing-intelligence"
+import type { EmailTemplate, BrandAnalysis } from "../services/marketing-intelligence"
 import { askAiStructuredResponse } from "../../agents/utilities/common"
 import { MODEL_REGISTRY } from "../../core/models/model-registry"
 import { z } from "zod"
