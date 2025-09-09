@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { FirestarterService } from '@/lib/ai/services/firestarter.service'
 import { validateApiKey, validateEnvironment, ChatbotParamsSchema } from '@/app/api/shared/validation'
-import { successResponse, notFoundResponse, errorResponse, withErrorHandling } from '@/src/app/api/shared/responses'
+import { successResponse, notFoundResponse, errorResponse, withErrorHandling } from '@/app/api/shared/responses'
 
 // GET /api/v1/firestarter/chatbots/[id] - Get specific chatbot
 export const GET = withErrorHandling(async (request: NextRequest, { params }: { params: { id: string } }) => {

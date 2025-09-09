@@ -1,4 +1,11 @@
 'use client';
+export const dynamic = 'force-dynamic';
+
+const isBrowser = typeof window !== 'undefined';
+function SafeUserGate({ children }: { children: React.ReactNode }) {
+  if (!isBrowser) return null;
+  return <>{children}</>;
+}
 
 import { BrandMonitor } from '@/features/brand-monitor/brand-monitor';
 import { useEffect, useState } from 'react';
@@ -188,6 +195,14 @@ function BrandMonitorContent({ user }: { user: any }) {
 }
 
 export default function BrandMonitorPage() {
+  return (
+    <SafeUserGate>
+      <InnerBrandMonitorPage />
+    </SafeUserGate>
+  );
+}
+
+function InnerBrandMonitorPage() {
   const { user, isLoaded } = useUser();
 
   if (!isLoaded) {

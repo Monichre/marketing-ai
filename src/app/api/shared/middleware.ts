@@ -244,12 +244,10 @@ function validateRequestParams<T>(
 ): { success: true; data: T } | { success: false; error: NextResponse } {
   try {
     // Extract params from URL pathname
-    const url = new URL(request.url)
-    const pathSegments = url.pathname.split('/').filter(Boolean)
-    
-    // This would need to be customized based on your routing structure
-    // For now, just validate query params as a fallback
-    return validateQueryParams(request, schema)
+    const { searchParams } = new URL(request.url)
+    const params = Object.fromEntries(searchParams.entries())
+    const validatedData = schema.parse(params)
+    return { success: true, data: validatedData }
   } catch (error) {
     if (error instanceof z.ZodError) {
       return {
@@ -314,7 +312,6 @@ export function createStreamingHandler(
       const context: RequestContext = {}
 
       try {
-        // Run middleware validations
         if (config.requireAuth) {
           const authResult = await validateAuthentication(req)
           if (!authResult.success) {
@@ -347,7 +344,6 @@ export function createStreamingHandler(
           context.validatedBody = bodyResult.data
         }
 
-        // Create streaming response
         const encoder = new TextEncoder()
         const stream = new TransformStream()
         const writer = stream.writable.getWriter()
@@ -357,7 +353,6 @@ export function createStreamingHandler(
           await writer.write(encoder.encode(data))
         }
 
-        // Start async processing
         ;(async () => {
           try {
             await handler(req, context, sendEvent)
@@ -389,4 +384,12 @@ export function createStreamingHandler(
       }
     }
   }
+}
+
+export function unauthorizedResponse(message = 'Unauthorized') {
+  return NextResponse.json({ error: message }, { status: 401 });
+}
+
+export function validationErrorResponse(message = 'Validation failed', details?: any) {
+  return NextResponse.json({ error: message, details }, { status: 400 });
 }

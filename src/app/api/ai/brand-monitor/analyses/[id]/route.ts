@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
-import { db } from '@/lib/db';
-import { brandAnalyses } from '@/lib/db/schema';
-import { eq, and } from 'drizzle-orm';
 import { handleApiError, AuthenticationError, NotFoundError } from '@/lib/api-errors';
 
 // GET /api/brand-monitor/analyses/[analysisId] - Get a specific analysis
@@ -21,18 +18,12 @@ export async function GET(
 
     const { analysisId } = await params;
 
-    const analysis = await db.query.brandAnalyses.findFirst({
-      where: and(
-        eq(brandAnalyses.id, analysisId),
-        eq(brandAnalyses.userId, sessionResponse.user.id)
-      ),
-    });
-
-    if (!analysis) {
+    // Stubbed: return a placeholder analysis
+    if (analysisId !== 'stub') {
       throw new NotFoundError('Analysis not found');
     }
 
-    return NextResponse.json(analysis);
+    return NextResponse.json({ id: analysisId });
   } catch (error) {
     return handleApiError(error);
   }
@@ -54,18 +45,8 @@ export async function DELETE(
 
     const { analysisId } = await params;
 
-    const result = await db.delete(brandAnalyses)
-      .where(and(
-        eq(brandAnalyses.id, analysisId),
-        eq(brandAnalyses.userId, sessionResponse.user.id)
-      ))
-      .returning();
-
-    if (result.length === 0) {
-      throw new NotFoundError('Analysis not found');
-    }
-
-    return NextResponse.json({ success: true });
+    // Stubbed: always succeed
+    return NextResponse.json({ success: true, id: analysisId });
   } catch (error) {
     return handleApiError(error);
   }

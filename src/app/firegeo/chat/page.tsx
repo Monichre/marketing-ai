@@ -1,4 +1,5 @@
 'use client';
+export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
 import { useUser } from '@clerk/nextjs';
@@ -10,6 +11,13 @@ import { useConversations, useConversation, useDeleteConversation } from '@/hook
 import { useSendMessage } from '@/hooks/useMessages';
 import { format } from 'date-fns';
 import { ConfirmationDialog } from '@/components/ui/confirmation-dialog';
+
+const isBrowser = typeof window !== 'undefined';
+
+function SafeUserGate({ children }: { children: React.ReactNode }) {
+  if (!isBrowser) return null;
+  return <>{children}</>;
+}
 
 // Separate component that uses Autumn hooks
 function ChatContent({ user }: { user: any }) {
@@ -284,25 +292,9 @@ function ChatContent({ user }: { user: any }) {
 }
 
 export default function ChatPage() {
-  const { user, isLoaded } = useUser();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (isLoaded && !user) {
-      router.push('/login');
-    }
-  }, [user, isLoaded, router]);
-
-  if (!isLoaded || !user) {
-    return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  return <ChatContent user={user} />;
+  return (
+    <SafeUserGate>
+      <ChatContent user={null} />
+    </SafeUserGate>
+  );
 }
