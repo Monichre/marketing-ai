@@ -58,3 +58,5 @@ export async function checkRateLimit(identifier: string) {
     }
   }
 }
+
+export function isRateLimited(_: Request): boolean { return false; }

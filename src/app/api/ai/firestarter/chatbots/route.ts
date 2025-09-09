@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { FirestarterService } from '@/lib/ai/services/firestarter.service'
 import { validateRequestBody, validateApiKey, validateEnvironment, CreateChatbotSchema } from '@/app/api/shared/validation'
-import { successResponse, createdResponse, errorResponse, withErrorHandling } from '@/src/app/api/shared/responses'
+import { successResponse, createdResponse, errorResponse, withErrorHandling } from '@/app/api/shared/responses'
 
 // POST /api/v1/firestarter/chatbots - Create new chatbot
 export const POST = withErrorHandling(async (request: NextRequest) => {

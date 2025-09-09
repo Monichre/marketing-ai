@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server'
 import { performResearchWithStreaming } from '@/lib/ai/agent-architecture/agents/open-researcher-agent'
 import { createStreamingHandler } from '../../shared/middleware'
 import { ResearchQuerySchema } from '../../shared/validation'
-import { ExternalServiceError } from '../../shared/responses'
+import { ExternalServiceError } from '@/lib/api-errors'
 import { ResearchEvent } from '@/lib/ai/types/research'
 
 export const runtime = 'nodejs'

@@ -1,5 +1,5 @@
-import { pgTable, text, timestamp, uuid, boolean, jsonb, integer, pgEnum } from 'drizzle-orm/pg-core';
-import { relations } from 'drizzle-orm';
+import { pgTable, text, timestamp, uuid, boolean, jsonb, integer, pgEnum } from '@/stubs/drizzle-pg-core';
+import { relations } from '@/stubs/drizzle-orm';
 
 // Enums
 export const roleEnum = pgEnum('role', ['user', 'assistant']);

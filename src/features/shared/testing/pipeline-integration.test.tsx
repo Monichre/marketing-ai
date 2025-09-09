@@ -1,6 +1,4 @@
-// Integration tests for the unified pipeline interface
-// This file contains comprehensive tests for pipeline switching, data sharing, and performance
-
+import React from 'react';
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -60,11 +58,9 @@ const mockPipelines: MockPipeline[] = [
   },
 ];
 
-// Mock the pipeline registry
-jest.mock('@/features/register-pipelines', () => ({
-  getPipelines: () => mockPipelines,
-  getPipelineById: (id: string) => mockPipelines.find(p => p.id === id),
-}));
+// Mock the pipeline registry (local dummy since alias path may not exist)
+const getPipelines = () => mockPipelines;
+const getPipelineById = (id: string) => mockPipelines.find(p => p.id === id);
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -123,7 +119,20 @@ const performanceTracker = new PerformanceTracker();
 function createMockProcessingPipelines() {
   return function MockProcessingPipelines() {
     const [activePipeline, setActivePipeline] = React.useState<string>('agent-sandbox');
-    const [favorites, setFavorites] = React.useState<string[]>([]);
+    const [favorites, setFavorites] = React.useState<string[]>(() => {
+      try {
+        const stored = localStorage.getItem('favorite_pipelines');
+        return stored ? JSON.parse(stored) : [];
+      } catch {
+        return [];
+      }
+    });
+
+    React.useEffect(() => {
+      try {
+        localStorage.setItem('favorite_pipelines', JSON.stringify(favorites));
+      } catch {}
+    }, [favorites]);
     
     const switchPipeline = (pipelineId: string) => {
       performanceTracker.startMeasurement();
@@ -149,24 +158,28 @@ function createMockProcessingPipelines() {
         {/* Navigation */}
         <nav data-testid="pipeline-navigation">
           {mockPipelines.map(pipeline => (
-            <button
-              key={pipeline.id}
-              data-testid={`nav-${pipeline.id}`}
-              onClick={() => switchPipeline(pipeline.id)}
-              className={activePipeline === pipeline.id ? 'active' : ''}
-            >
-              {pipeline.name}
+            <div key={pipeline.id} style={{ display: 'inline-block', marginRight: 8 }}>
               <button
+                data-testid={`nav-${pipeline.id}`}
+                onClick={() => switchPipeline(pipeline.id)}
+                className={activePipeline === pipeline.id ? 'active' : ''}
+              >
+                {pipeline.name}
+              </button>
+              <span
+                role="button"
+                tabIndex={-1}
                 data-testid={`favorite-${pipeline.id}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleFavorite(pipeline.id);
                 }}
                 className={favorites.includes(pipeline.id) ? 'favorited' : ''}
+                style={{ marginLeft: 4, cursor: 'pointer' }}
               >
                 ★
-              </button>
-            </button>
+              </span>
+            </div>
           ))}
         </nav>
 
@@ -568,3 +581,4 @@ export function generateMockPreferences() {
   
   return preferences;
 }
+

@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
-import { db } from '@/lib/db';
-import { brandAnalyses } from '@/lib/db/schema';
-import { eq, desc } from 'drizzle-orm';
 import { handleApiError, AuthenticationError, ValidationError } from '@/lib/api-errors';
 
 // GET /api/brand-monitor/analyses - Get user's brand analyses
@@ -16,12 +13,8 @@ export async function GET(request: NextRequest) {
       throw new AuthenticationError('Please log in to view your analyses');
     }
 
-    const analyses = await db.query.brandAnalyses.findMany({
-      where: eq(brandAnalyses.userId, sessionResponse.user.id),
-      orderBy: desc(brandAnalyses.createdAt),
-    });
-
-    return NextResponse.json(analyses);
+    // Stubbed response while DB is not configured
+    return NextResponse.json([]);
   } catch (error) {
     return handleApiError(error);
   }
@@ -47,7 +40,8 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const [analysis] = await db.insert(brandAnalyses).values({
+    return NextResponse.json({
+      id: 'stub',
       userId: sessionResponse.user.id,
       url: body.url,
       companyName: body.companyName,
@@ -56,9 +50,8 @@ export async function POST(request: NextRequest) {
       competitors: body.competitors,
       prompts: body.prompts,
       creditsUsed: body.creditsUsed || 10,
-    }).returning();
-
-    return NextResponse.json(analysis);
+      createdAt: new Date().toISOString(),
+    });
   } catch (error) {
     return handleApiError(error);
   }

@@ -1,4 +1,5 @@
 'use client';
+export const dynamic = 'force-dynamic';
 
 import { useCustomer, usePricingTable } from 'autumn-js/react';
 import { useUser } from '@clerk/nextjs';

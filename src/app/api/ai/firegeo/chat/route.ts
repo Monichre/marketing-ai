@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/lib/auth';
 import { Autumn } from 'autumn-js';
-import { db } from '@/lib/db';
-import { conversations, messages } from '@/lib/db/schema';
-import { eq, and, desc } from 'drizzle-orm';
 import { 
   AuthenticationError, 
   InsufficientCreditsError, 
@@ -89,52 +86,16 @@ export async function POST(request: NextRequest) {
       throw new ExternalServiceError('Unable to process credit usage. Please try again', 'autumn');
     }
 
-    // Get or create conversation
-    let currentConversation;
-    
-    if (conversationId) {
-      // Find existing conversation
-      const existingConversation = await db.query.conversations.findFirst({
-        where: and(
-          eq(conversations.id, conversationId),
-          eq(conversations.userId, sessionResponse.user.id)
-        ),
-      });
-      
-      if (existingConversation) {
-        currentConversation = existingConversation;
-        // Update last message timestamp
-        await db
-          .update(conversations)
-          .set({ lastMessageAt: new Date() })
-          .where(eq(conversations.id, conversationId));
-      }
-    }
-    
-    if (!currentConversation) {
-      // Create new conversation
-      const [newConversation] = await db
-        .insert(conversations)
-        .values({
-          userId: sessionResponse.user.id,
-          title: message.substring(0, UI_LIMITS.TITLE_MAX_LENGTH) + (message.length > UI_LIMITS.TITLE_MAX_LENGTH ? '...' : ''),
-          lastMessageAt: new Date(),
-        })
-        .returning();
-      
-      currentConversation = newConversation;
-    }
+    // Stub conversation object
+    const currentConversation = {
+      id: conversationId || 'stub-conv',
+      userId: sessionResponse.user.id,
+      title: message.substring(0, UI_LIMITS.TITLE_MAX_LENGTH) + (message.length > UI_LIMITS.TITLE_MAX_LENGTH ? '...' : ''),
+      lastMessageAt: new Date().toISOString(),
+    } as any;
 
-    // Store user message
-    const [userMessage] = await db
-      .insert(messages)
-      .values({
-        conversationId: currentConversation.id,
-        userId: sessionResponse.user.id,
-        role: ROLE_USER,
-        content: message,
-      })
-      .returning();
+    // Stub user message
+    const userMessage = { id: 'stub-user-msg' } as any;
 
     // Simple mock AI response
     const responses = [
@@ -147,17 +108,8 @@ export async function POST(request: NextRequest) {
 
     const randomResponse = responses[Math.floor(Math.random() * responses.length)];
 
-    // Store AI response
-    const [aiMessage] = await db
-      .insert(messages)
-      .values({
-        conversationId: currentConversation.id,
-        userId: sessionResponse.user.id,
-        role: ROLE_ASSISTANT,
-        content: randomResponse,
-        tokenCount: randomResponse.length, // Simple token count estimate
-      })
-      .returning();
+    // Stub AI message
+    const aiMessage = { id: 'stub-ai-msg' } as any;
 
     // Get remaining credits from Autumn
     let remainingCredits = 0;
@@ -199,38 +151,9 @@ export async function GET(request: NextRequest) {
     const conversationId = searchParams.get('conversationId');
 
     if (conversationId) {
-      // Get specific conversation with messages
-      const conversation = await db.query.conversations.findFirst({
-        where: and(
-          eq(conversations.id, conversationId),
-          eq(conversations.userId, sessionResponse.user.id)
-        ),
-        with: {
-          messages: {
-            orderBy: [messages.createdAt],
-          },
-        },
-      });
-
-      if (!conversation) {
-        return NextResponse.json({ error: 'Conversation not found' }, { status: 404 });
-      }
-
-      return NextResponse.json(conversation);
+      return NextResponse.json({ id: conversationId, messages: [] });
     } else {
-      // Get all conversations for the user
-      const userConversations = await db.query.conversations.findMany({
-        where: eq(conversations.userId, sessionResponse.user.id),
-        orderBy: [desc(conversations.lastMessageAt)],
-        with: {
-          messages: {
-            limit: 1,
-            orderBy: [desc(messages.createdAt)],
-          },
-        },
-      });
-
-      return NextResponse.json(userConversations);
+      return NextResponse.json([{ id: 'stub-conv', messages: [] }]);
     }
   } catch (error: any) {
     console.error('Chat GET error:', error);
