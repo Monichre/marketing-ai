@@ -14,7 +14,7 @@ import {TabBar, Tab} from './tab-bar'
 import {Button} from '@/components/ui/button'
 import {ContextAwareAssistant} from '@/components/assistant-ui/context-aware-assistant'
 import {ApplicationContext} from '@/lib/ai/providers/assistant-context'
-import {useChat} from 'ai/react'
+import { useChat } from '@ai-sdk/react'
 
 export interface RightSidebarProps {
   className?: string

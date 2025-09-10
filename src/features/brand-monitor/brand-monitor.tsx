@@ -31,7 +31,7 @@ import {
   assignUrlToCompetitor,
   detectServiceType,
   getIndustryCompetitors,
-} from '@/lib/ai/services/marketing/branding/brand-monitor-utils'
+} from '@/lib/ai/branding/brand-monitor-utils'
 import {getEnabledProviders} from '@/lib/ai/provider-config'
 import {useSaveBrandAnalysis} from '@/hooks/useBrandAnalyses'
 

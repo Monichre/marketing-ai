@@ -84,7 +84,6 @@ export default function CSVEnrichmentPage() {
           const csvData = JSON.parse(csvDataString)
           // Check if data is recent (within 5 minutes)
           if (Date.now() - csvData.timestamp < 5 * 60 * 1000) {
-            console.log('🔄 Loading CSV data from session storage:', csvData)
             setCsvData({
               rows: csvData.rows,
               columns: csvData.columns,

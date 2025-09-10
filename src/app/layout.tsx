@@ -4,6 +4,7 @@ import {Toaster} from 'sonner'
 import './globals.css'
 import {StagewiseToolbar} from '@stagewise/toolbar-next'
 import ReactPlugin from '@stagewise-plugins/react'
+import {Providers} from './providers'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -29,7 +30,9 @@ export default function RootLayout({
           color: '#FFFFFF',
         }}
       >
-        {children}
+        <Providers>
+          {children}
+        </Providers>
         <StagewiseToolbar
           config={{
             plugins: [ReactPlugin],

@@ -1,12 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useUser } from '@clerk/nextjs';
+import { useSession } from '@/lib/auth/auth-client';
 import type { BrandAnalysis } from '@/lib/db/schema';
 
 export function useBrandAnalyses() {
-  const { user } = useUser();
+  const { data: session } = useSession();
   
   return useQuery<BrandAnalysis[]>({
-    queryKey: ['brandAnalyses', user?.id],
+    queryKey: ['brandAnalyses', session?.user?.id],
     queryFn: async () => {
       const res = await fetch('/api/brand-monitor/analyses');
       if (!res.ok) {
@@ -14,12 +14,12 @@ export function useBrandAnalyses() {
       }
       return res.json();
     },
-    enabled: !!user?.id,
+    enabled: !!session?.user?.id,
   });
 }
 
 export function useBrandAnalysis(analysisId: string | null) {
-  const { user } = useUser();
+  const { data: session } = useSession();
   
   return useQuery<BrandAnalysis>({
     queryKey: ['brandAnalysis', analysisId],
@@ -30,13 +30,13 @@ export function useBrandAnalysis(analysisId: string | null) {
       }
       return res.json();
     },
-    enabled: !!user?.id && !!analysisId,
+    enabled: !!session?.user?.id && !!analysisId,
   });
 }
 
 export function useSaveBrandAnalysis() {
   const queryClient = useQueryClient();
-  const { user } = useUser();
+  const { data: session } = useSession();
   
   return useMutation({
     mutationFn: async (analysisData: Partial<BrandAnalysis>) => {
@@ -55,14 +55,14 @@ export function useSaveBrandAnalysis() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['brandAnalyses', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['brandAnalyses', session?.user?.id] });
     },
   });
 }
 
 export function useDeleteBrandAnalysis() {
   const queryClient = useQueryClient();
-  const { user } = useUser();
+  const { data: session } = useSession();
   
   return useMutation({
     mutationFn: async (analysisId: string) => {
@@ -77,7 +77,7 @@ export function useDeleteBrandAnalysis() {
       return res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['brandAnalyses', user?.id] });
+      queryClient.invalidateQueries({ queryKey: ['brandAnalyses', session?.user?.id] });
     },
   });
 }

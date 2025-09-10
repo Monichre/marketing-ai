@@ -1,13 +1,13 @@
 import { NextRequest } from 'next/server'
 import { qstash } from '@/lib/queue/qstash'
 import { prisma } from '@/lib/db/client'
-import { createApiHandler } from '../shared/middleware'
-import { AgentRunSchema } from '../shared/validation'
+import { createApiHandler } from '../../shared/middleware'
+import { AgentRunSchema } from '../../shared/validation'
 import { 
   successResponse, 
   ValidationError, 
   ExternalServiceError 
-} from '../shared/responses'
+} from '../../shared/responses'
 
 export const runtime = 'nodejs'
 

@@ -108,7 +108,6 @@ export function UnifiedEnrichmentView({
   columns,
   onStartEnrichment,
 }: UnifiedEnrichmentViewProps) {
-  console.log({rows})
   const [step, setStep] = useState<1 | 2>(1)
   const [emailColumn, setEmailColumn] = useState<string>('')
   const [selectedFields, setSelectedFields] = useState<EnrichmentField[]>([

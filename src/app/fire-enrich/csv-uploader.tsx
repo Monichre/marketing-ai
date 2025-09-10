@@ -39,13 +39,6 @@ export function CSVUploader({onUpload}: CSVUploaderProps) {
           const headers = Object.keys(results.data[0] as object)
           const rows = results.data as CSVRow[]
           
-          // Debug logging
-          console.log('Papa Parse Results:', {
-            totalRows: results.data.length,
-            headers,
-            rawData: results.data,
-            errors: results.errors
-          })
 
           // Check column limit
           if (headers.length > FIRE_ENRICH_CONFIG.CSV_LIMITS.MAX_COLUMNS) {
@@ -63,12 +56,6 @@ export function CSVUploader({onUpload}: CSVUploaderProps) {
             )
           )
           
-          // Debug valid rows
-          console.log('Valid rows after filtering:', {
-            originalCount: rows.length,
-            validCount: validRows.length,
-            filteredRows: validRows
-          })
 
           if (validRows.length === 0) {
             setError('No valid data rows found in CSV')

@@ -41,14 +41,6 @@ export function SourceContextTooltip({ sources, legacySource, sourceCount, corro
     return () => window.removeEventListener('close-other-tooltips' as unknown as keyof WindowEventMap, handleCloseOthers as EventListener);
   }, []);
   
-  // Debug log
-  if (isExpanded) {
-    console.log('SourceContextTooltip data:', {
-      sources,
-      corroboration,
-      legacySource
-    });
-  }
   
   const getDomain = (url: string) => {
     try {
